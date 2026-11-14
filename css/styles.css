@@ -938,25 +938,6 @@ body.gameplay-active .bg-orb,
   border-radius: 4px;
 }
 
-.captured-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.captured-label {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  font-weight: 600;
-  width: 100%;
-}
-
-.captured-piece {
-  font-size: 1.1rem;
-  line-height: 1;
-  opacity: 0.85;
-}
 
 /* Move log */
 .move-log-section {
@@ -1812,72 +1793,6 @@ body.gameplay-active .bg-orb,
 .modal-close-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(240, 192, 64, 0.3);
-}
-
-/* ── Settings Toggle ──────────────────────────────────────── */
-.settings-row {
-  margin-bottom: 24px;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-
-.toggle-switch-label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.toggle-switch {
-  position: relative;
-  width: 44px;
-  height: 24px;
-}
-
-.toggle-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: var(--bg-surface);
-  transition: .4s;
-  border-radius: 24px;
-  border: 1px solid var(--border);
-}
-
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 16px;
-  width: 16px;
-  left: 3px;
-  bottom: 3px;
-  background-color: var(--text-muted);
-  transition: .4s;
-  border-radius: 50%;
-}
-
-input:checked+.slider {
-  background-color: rgba(240, 192, 64, 0.15);
-  border-color: var(--gold-400);
-}
-
-input:checked+.slider:before {
-  transform: translateX(20px);
-  background-color: var(--gold-400);
-  box-shadow: 0 0 8px var(--gold-glow);
 }
 
 /* ── Check Banner ─────────────────────────────────────────── */
@@ -3747,8 +3662,6 @@ body:not(.show-hud) .points-hud,
   transform: translateY(-2px);
 }
 
-.ns4-icon-hex,
-.ns4-icon-ring,
 .ns4-icon-diamond,
 .ns4-icon-octagonal,
 .ns4-icon-circular {

@@ -2011,8 +2011,6 @@ const setupScreen = document.getElementById('setup-screen');
 const gameScreen = document.getElementById('game-screen');
 const startBtn = document.getElementById('start-btn');
 const backBtn = document.getElementById('back-to-menu-btn');
-const playerBtns = document.querySelectorAll('.player-btn');
-const startBtnText = startBtn.querySelector('.start-btn-text');
 
 /* ── Mode-screen helpers (called from HTML onclick) ────────── */
 function selectMode(mode) {
@@ -2120,12 +2118,10 @@ function selectNS4Style(style) {
 function selectPlayerCount(count) {
   count = Number(count);
   if (!count || (count !== 2 && count !== 3 && count !== 4)) {
-    console.warn('[RajaChess] Invalid player count selected:', count);
     return;
   }
   selectedPlayerCount = count;
   window.selectedPlayerCount = count;
-  console.log('[RajaChess] Player count chosen:', count);
 
   // Dynamically update card selection visual state
   var btns = document.querySelectorAll('.player-btn');
@@ -2152,10 +2148,8 @@ window.selectPlayerCount = selectPlayerCount;
 
 function confirmPlayerCountAndProceed() {
   if (!selectedPlayerCount) {
-    console.warn('[RajaChess] Cannot proceed: no player count selected');
     return;
   }
-  console.log('[RajaChess] Proceeding to mode selection with player count:', selectedPlayerCount);
 
   // Reset mode screen and board style state
   selectedMode = null;
@@ -2906,7 +2900,7 @@ function autoResolveGame() {
 }
 
 function triggerGameOver(winnerId, isAutoResolved) {
-  let finalTime = stopGameTimer();
+  stopGameTimer();
   var activeCount = gameActivePlayers.length - eliminatedSet.size;
   var isVictory = false;
   if (selectedMode === 'computer') {
