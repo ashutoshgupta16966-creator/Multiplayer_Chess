@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════════
    RajaChess — Service Worker (Network-First + Offline Fallback)
-   Cache version: rajachess-v33
+   Cache version: rajachess-v34
    ═══════════════════════════════════════════════════ */
 
-const CACHE_NAME = 'rajachess-v33';
+const CACHE_NAME = 'rajachess-v34';
 
 /* Core assets to pre-cache on install */
 const PRECACHE_ASSETS = [
@@ -12,7 +12,10 @@ const PRECACHE_ASSETS = [
   '/css/styles.css',
   '/js/script.js',
   '/manifest.json',
-  '/icon.png'
+  '/favicon.ico?v=2',
+  '/apple-touch-icon.png?v=2',
+  '/icons/icon-192x192.png?v=2',
+  '/icons/icon-512x512.png?v=2'
 ];
 
 /* ── Install: pre-cache core assets & activate immediately ── */
