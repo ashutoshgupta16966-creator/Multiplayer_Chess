@@ -14,7 +14,7 @@
 
 :root {
   /* Palette */
-  --bg-deep: #0b0a1a;
+  --bg-deep: #060d1f;
   --bg-card: #13112a;
   --bg-surface: #1c1938;
   --bg-hover: #242040;
@@ -42,9 +42,9 @@
   --cell-dark: #7a6240;
   /* Cell size: fit the board into board-area with safe clamp bounds.
      Horizontal: 100vw minus two side panels (220px each) minus padding (~60px)
-     Vertical:   100vh minus overhead (~120px)
+     Vertical:   100dvh minus overhead (~120px)
      Clamp guarantees board is always between 24px and 64px per cell. */
-  --cell-size: clamp(24px, min(calc((100vw - 500px) / 14), calc((100vh - 120px) / 14)), 64px);
+  --cell-size: clamp(24px, min(calc((100vw - 500px) / 14), calc((100dvh - 120px) / 14)), 64px);
   --board-gap: 1px;
 
   /* Misc */
@@ -60,7 +60,9 @@ html,
 body {
   height: 100%;
   font-family: 'Inter', system-ui, sans-serif;
-  background: var(--bg-deep);
+  background: linear-gradient(180deg, #060d1f 0%, #0b1938 55%, #0f295c 100%);
+  background-color: var(--bg-deep);
+  background-attachment: fixed;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -122,21 +124,20 @@ body:has(#game-screen.active),
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  /* deep royal vignette */
+  /* Dark navy to deep blue gradient */
   background:
-    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(76, 29, 149, 0.55) 0%, transparent 70%),
-    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(120, 20, 20, 0.40) 0%, transparent 70%),
-    radial-gradient(ellipse 60% 80% at 0% 50%, rgba(48, 20, 120, 0.30) 0%, transparent 70%),
-    radial-gradient(ellipse 60% 80% at 100% 50%, rgba(146, 64, 14, 0.25) 0%, transparent 70%);
+    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(15, 41, 92, 0.55) 0%, transparent 70%),
+    radial-gradient(ellipse 75% 55% at 50% 100%, rgba(11, 25, 56, 0.65) 0%, transparent 75%),
+    linear-gradient(180deg, #060d1f 0%, #0b1938 55%, #0f295c 100%);
 }
 
 .bg-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
+  filter: blur(90px);
   will-change: transform;
   transform: translate3d(0, 0, 0);
-  animation: orbFloat 14s ease-in-out infinite alternate;
+  animation: orbFloat 50s ease-in-out infinite alternate;
 }
 
 /* Pause background orbs during active gameplay to maximize mobile 60fps performance */
@@ -148,8 +149,8 @@ body.gameplay-active .bg-orb,
 .orb-1 {
   width: 700px;
   height: 700px;
-  background: radial-gradient(circle at 40% 40%, #6d28d9 0%, #4c1d95 40%, transparent 70%);
-  opacity: 0.45;
+  background: radial-gradient(circle at 40% 40%, #0f295c 0%, #0b1938 50%, transparent 72%);
+  opacity: 0.32;
   top: -280px;
   left: -220px;
   animation-delay: 0s;
@@ -158,33 +159,34 @@ body.gameplay-active .bg-orb,
 .orb-2 {
   width: 550px;
   height: 550px;
-  background: radial-gradient(circle at 60% 60%, #d97706 0%, #92400e 40%, transparent 70%);
-  opacity: 0.40;
+  background: radial-gradient(circle at 60% 60%, #163a7a 0%, #0b1938 50%, transparent 72%);
+  opacity: 0.26;
   bottom: -180px;
   right: -160px;
-  animation-delay: -5s;
+  animation-delay: -12s;
+  animation-duration: 58s;
 }
 
 .orb-3 {
   width: 360px;
   height: 360px;
-  background: radial-gradient(circle, #0369a1, transparent 70%);
-  opacity: 0.22;
+  background: radial-gradient(circle, #0f295c, transparent 72%);
+  opacity: 0.20;
   top: 35%;
   left: 60%;
-  animation-delay: -9s;
-  animation-duration: 18s;
+  animation-delay: -20s;
+  animation-duration: 62s;
 }
 
 .orb-4 {
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle at 50% 50%, #991b1b 0%, #7f1d1d 50%, transparent 70%);
-  opacity: 0.30;
+  background: radial-gradient(circle at 50% 50%, #0b1938 0%, #060d1f 55%, transparent 75%);
+  opacity: 0.28;
   top: 25%;
   left: -120px;
-  animation-delay: -3s;
-  animation-duration: 20s;
+  animation-delay: -8s;
+  animation-duration: 68s;
 }
 
 @keyframes orbFloat {
@@ -193,15 +195,22 @@ body.gameplay-active .bg-orb,
   }
 
   33% {
-    transform: translate3d(20px, -18px, 0) scale(1.05);
+    transform: translate3d(8px, -6px, 0) scale(1.015);
   }
 
   66% {
-    transform: translate3d(-12px, 22px, 0) scale(0.97);
+    transform: translate3d(-5px, 7px, 0) scale(0.99);
   }
 
   100% {
-    transform: translate3d(35px, 12px, 0) scale(1.10);
+    transform: translate3d(10px, 4px, 0) scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-orb {
+    animation: none !important;
+    transform: none !important;
   }
 }
 
@@ -711,6 +720,7 @@ body.gameplay-active .bg-orb,
 #game-screen {
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -718,6 +728,7 @@ body.gameplay-active .bg-orb,
   display: flex;
   flex: 1;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   gap: 0;
 }
@@ -1374,7 +1385,7 @@ body.gameplay-active .bg-orb,
 /* ── Responsive ───────────────────────────────────────────── */
 @media (max-width: 1100px) {
   :root {
-    --cell-size: clamp(22px, min(calc((100vw - 420px) / 14), calc((100vh - 100px) / 14)), 56px);
+    --cell-size: clamp(22px, min(calc((100vw - 420px) / 14), calc((100dvh - 100px) / 14)), 56px);
   }
 
   .panel {
@@ -1385,9 +1396,38 @@ body.gameplay-active .bg-orb,
 
 @media (max-width: 800px) {
   :root {
-    /* Mobile: 14 cells scaled smoothly across all phone widths with safe 8px margins on both sides.
-       clamp(21px, calc((100vw - 16px) / 14), 46px) guarantees board is ALWAYS centered and completely unclipped */
-    --cell-size: clamp(21px, calc((100vw - 16px) / 14), 46px);
+    /* Mobile: 14 cells scaled within min(100%, 100vw - 16px) minus gaps/borders */
+    --cell-size: clamp(20px, calc((100vw - 36px) / 14), 46px);
+  }
+
+  html,
+  body {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  /* Menu & Store screens flow top-to-bottom like a single centered container
+     with safe top clearance under the fixed HUD and equal 16px side padding */
+  #setup-screen,
+  #mode-screen,
+  #board-style-screen,
+  #ns4-style-screen,
+  .store-screen-wrapper {
+    justify-content: flex-start;
+    align-items: center;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: visible;
+    padding: 72px 16px 32px;
+  }
+
+  .setup-content {
+    margin: 0 auto;
+    padding: 0;
+    gap: 24px;
+    width: 100%;
+    max-width: 560px;
   }
 
   /* Game screen scrolls vertically on mobile so all controls & logs remain accessible */
@@ -1510,28 +1550,43 @@ body.gameplay-active .bg-orb,
     font-size: 0.70rem;
   }
 
-  /* Board area — maximized to fill space without blank gaps */
+  /* Board area — fits the board tightly with 8px side padding and no checkered strip */
   .board-area {
     order: 2;
-    padding: 6px 2px !important;
+    flex: 0 0 auto !important;
+    width: 100%;
+    padding: 8px !important;
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
-    flex-shrink: 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  .board-area::before,
+  .board-area::after {
+    display: none !important;
   }
 
   .chess-board {
+    width: min(100%, 100vw - 16px);
+    max-width: 656px;
+    aspect-ratio: 1 / 1;
+    box-sizing: border-box;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    grid-template-rows: repeat(14, minmax(0, 1fr));
     margin: 0 auto !important;
     flex-shrink: 0 !important;
   }
 
-  /* 2-Player 8x8 Board: enlarged to fill width & height on mobile */
-  .chess-board.mode-2p {
-    grid-template-columns: repeat(8, clamp(38px, calc((100vw - 16px) / 8), 54px)) !important;
-    grid-template-rows: repeat(8, clamp(38px, calc((100vw - 16px) / 8), 54px)) !important;
+  .chess-board .cell {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
   }
 
   /* In-game board timer — visible on mobile below banners */
@@ -1590,18 +1645,23 @@ body.gameplay-active .bg-orb,
     gap: 10px;
   }
 
-  /* HUD pill wraps tightly and scrolls on very narrow screens */
+  /* Top HUD fits cleanly inside mobile screen width without clipping */
   .top-bar {
-    padding: 8px 10px;
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: 8px;
     z-index: 1000;
   }
 
   .points-hud {
     top: 0;
-    max-width: calc(100vw - 16px);
+    max-width: 100%;
+    width: fit-content;
     padding: 4px 8px;
+    border-radius: 24px;
   }
 }
 
@@ -2939,18 +2999,18 @@ body.skin-crystal .piece.piece-blue {
    2-PLAYER MODE (STRICT 8x8 GRID & PURE BLACK/WHITE THEME)
    ════════════════════════════════════════════════════════════ */
 :root {
-  --cell-size-2p: clamp(36px, min(calc((100vw - 480px) / 8), calc((100vh - 140px) / 8)), 72px);
+  --cell-size-2p: clamp(36px, min(calc((100vw - 480px) / 8), calc((100dvh - 140px) / 8)), 72px);
 }
 
 @media (max-width: 1100px) {
   :root {
-    --cell-size-2p: clamp(34px, min(calc((100vw - 400px) / 8), calc((100vh - 140px) / 8)), 62px);
+    --cell-size-2p: clamp(34px, min(calc((100vw - 400px) / 8), calc((100dvh - 140px) / 8)), 62px);
   }
 }
 
 @media (max-width: 800px) {
   :root {
-    --cell-size-2p: clamp(34px, calc((100vw - 24px) / 8), 56px);
+    --cell-size-2p: clamp(34px, calc((100vw - 32px) / 8), 54px);
   }
 }
 
@@ -3668,6 +3728,126 @@ body:not(.show-hud) .points-hud,
   font-size: 1.8rem;
   color: var(--gold-400);
   flex-shrink: 0;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MOBILE LAYOUT OVERRIDES (360px–480px & <= 800px)
+   Placed after base/late-cascade rules (#game-timer-box,
+   .chess-board.mode-2p) so desktop (> 800px) stays identical.
+   ════════════════════════════════════════════════════════════ */
+@media (max-width: 800px) {
+  .chess-board.mode-2p {
+    width: min(100%, 100vw - 16px);
+    max-width: 464px;
+    aspect-ratio: 1 / 1;
+    box-sizing: border-box;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
+  }
+
+  .chess-board.mode-2p .cell {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .hud-scroll-inner {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    overflow-x: visible;
+  }
+
+  .store-container {
+    padding: 24px 16px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Fit all HUD items inside 360px–480px screen width without clipping Sound */
+  .points-hud {
+    padding: 4px 6px;
+  }
+
+  .hud-scroll-inner {
+    gap: 5px;
+  }
+
+  .hud-item.points-box {
+    padding: 3px 7px;
+    gap: 4px;
+    font-size: 0.74rem;
+  }
+
+  .points-hud-coin {
+    font-size: 0.88rem;
+  }
+
+  .points-hud-label {
+    font-size: 0.68rem;
+  }
+
+  #top-bar #game-timer-box {
+    padding: 3px 8px !important;
+    gap: 4px;
+    font-size: 0.76rem !important;
+  }
+
+  #top-bar .timer-icon {
+    font-size: 0.85rem;
+  }
+
+  .points-hud .hud-btn {
+    padding: 4px 8px;
+    gap: 4px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  /* Stack bottom action row: main CTA full width on top, Back below */
+  .setup-card {
+    padding: 24px 16px;
+  }
+
+  .mode-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .mode-start-btn {
+    width: 100%;
+    flex: none;
+    padding: 14px 18px;
+  }
+
+  .mode-back-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .store-open-btn {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  .store-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .store-tabs {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .store-tab {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
 }
 
 
