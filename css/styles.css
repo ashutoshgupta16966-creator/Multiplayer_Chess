@@ -142,7 +142,7 @@ body:has(#game-screen.active),
 
 /* Pause background orbs during active gameplay to maximize mobile 60fps performance */
 body.gameplay-active .bg-orb,
-#game-screen.active ~ * .bg-orb {
+#game-screen.active~* .bg-orb {
   animation-play-state: paused !important;
 }
 
@@ -1098,7 +1098,8 @@ body.gameplay-active .bg-orb,
   left: 0;
   pointer-events: none;
   z-index: 3;
-  display: none; /* shown by JS for NS4 modes */
+  display: none;
+  /* shown by JS for NS4 modes */
 }
 
 .chess-board {
@@ -1205,7 +1206,8 @@ body.gameplay-active .bg-orb,
 
 /* Arm zones — subtle tint to mark player territory */
 .cell.zone-top {
-  --zone-tint: rgba(15, 82, 186, 0.06); /* sapphire — top player */
+  --zone-tint: rgba(15, 82, 186, 0.06);
+  /* sapphire — top player */
 }
 
 .cell.zone-bottom {
@@ -1430,9 +1432,10 @@ body.gameplay-active .bg-orb,
     max-width: 560px;
   }
 
-  /* Game screen scrolls vertically on mobile so all controls & logs remain accessible */
+  /* Game screen fills full viewport height on mobile so the bottom panel stretches to the bottom */
   #game-screen {
-    height: auto;
+    height: 100vh;
+    height: 100dvh;
     min-height: 100vh;
     min-height: 100dvh;
     overflow-y: auto;
@@ -1441,7 +1444,8 @@ body.gameplay-active .bg-orb,
 
   .game-layout {
     flex-direction: column;
-    height: auto;
+    flex: 1 1 auto;
+    height: 100%;
     min-height: 100vh;
     min-height: 100dvh;
     overflow: visible;
@@ -1451,6 +1455,7 @@ body.gameplay-active .bg-orb,
   .panel {
     display: flex !important;
     width: 100%;
+    height: auto;
     border-right: none;
     border-left: none;
   }
@@ -1723,7 +1728,8 @@ body.gameplay-active .bg-orb,
 
 /* ── Board loading spinner (visible while board-hidden) ── */
 .board-loading-indicator {
-  display: none; /* shown by JS only during startGame construction */
+  display: none;
+  /* shown by JS only during startGame construction */
   position: absolute;
   inset: 0;
   align-items: center;
@@ -1742,7 +1748,9 @@ body.gameplay-active .bg-orb,
 }
 
 @keyframes boardSpinnerSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ── Undo Button ──────────────────────────────────────────── */
@@ -2961,8 +2969,13 @@ body.skin-crystal .piece.piece-blue {
 }
 
 @keyframes installPulse {
-  from { box-shadow: 0 0 0 0 rgba(240, 192, 64, 0); }
-  to   { box-shadow: 0 0 0 4px rgba(240, 192, 64, 0.2); }
+  from {
+    box-shadow: 0 0 0 0 rgba(240, 192, 64, 0);
+  }
+
+  to {
+    box-shadow: 0 0 0 4px rgba(240, 192, 64, 0.2);
+  }
 }
 
 /* ── Board Theme: Forest ──────────────────────────────────── */
@@ -3355,7 +3368,7 @@ body.skin-crystal .piece.piece-blue {
 /* 1. Hide top bar header during active gameplay */
 body:not(.show-hud) #top-bar,
 body:not(.show-hud) .points-hud,
-#game-screen.active ~ #top-bar {
+#game-screen.active~#top-bar {
   display: none !important;
   opacity: 0 !important;
   pointer-events: none !important;
@@ -3459,10 +3472,30 @@ body:not(.show-hud) .points-hud,
   margin: 0 8px !important;
 }
 
-.grid-slot-red { grid-column: 1; grid-row: 1; }    /* Gold - Top Left */
-.grid-slot-yellow { grid-column: 2; grid-row: 1; } /* Sapphire - Top Right */
-.grid-slot-blue { grid-column: 1; grid-row: 2; }   /* Ruby - Bottom Left */
-.grid-slot-green { grid-column: 2; grid-row: 2; }  /* Emerald - Bottom Right */
+.grid-slot-red {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* Gold - Top Left */
+.grid-slot-yellow {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* Sapphire - Top Right */
+.grid-slot-blue {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+/* Ruby - Bottom Left */
+.grid-slot-green {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* Emerald - Bottom Right */
 
 .player-item {
   display: flex !important;
@@ -3588,25 +3621,22 @@ body:not(.show-hud) .points-hud,
     width: 100% !important;
     border-left: none !important;
     border-top: 1px solid var(--border) !important;
-    height: 160px !important;
+    flex: 1 1 0% !important;
+    height: auto !important;
     min-height: 160px !important;
-    max-height: 160px !important;
-    flex-shrink: 0 !important;
-    padding: 10px 14px !important;
+    max-height: none !important;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
     gap: 12px !important;
     overflow: hidden !important;
   }
 
-  .captured-area {
-    height: 110px !important;
-    min-height: 110px !important;
-    max-height: 110px !important;
-  }
-
-  .move-log {
-    height: 110px !important;
-    min-height: 110px !important;
-    max-height: 110px !important;
+  .panel-right.bottom-panel-side-by-side .captured-area,
+  .panel-right.bottom-panel-side-by-side .move-log {
+    flex: 1 1 0% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
   }
 }
 
@@ -3766,6 +3796,7 @@ body:not(.show-hud) .points-hud,
 }
 
 @media (max-width: 600px) {
+
   /* Fit all HUD items inside 360px–480px screen width without clipping Sound */
   .points-hud {
     padding: 4px 6px;
@@ -3849,7 +3880,3 @@ body:not(.show-hud) .points-hud,
     font-size: 0.85rem;
   }
 }
-
-
-
-

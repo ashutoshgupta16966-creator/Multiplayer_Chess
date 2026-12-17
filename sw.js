@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════════
    RajaChess — Service Worker (Network-First + Offline Fallback)
-   Cache version: rajachess-v35
+   Cache version: rajachess-v36
    ═══════════════════════════════════════════════════ */
 
-const CACHE_NAME = 'rajachess-v35';
+const CACHE_NAME = 'rajachess-v36';
 
 /* Core assets to pre-cache on install */
 const PRECACHE_ASSETS = [
