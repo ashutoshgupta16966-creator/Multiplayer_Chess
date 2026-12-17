@@ -11,7 +11,7 @@
   - **Local & AI Multiplayer**: Play against local friends or custom AI bots.
 
 - 🤖 **Smart Multi-King AI Engine**:
-  - Custom position evaluation algorithms tailored across 3 difficulty levels (**Basic**, **Intermediate**, **Advanced**).
+  - Custom position evaluation algorithms tailored across 3 difficulty levels (**Beginner**, **Intermediate**, **Advanced**).
   - Built-in **anti-loop endgame resolution** to prevent repetitive move locks.
 
 - 🪙 **"Shahi Khazana" Virtual Economy**:
@@ -33,7 +33,7 @@
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript (ES6+ Modules)
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript
 - **Audio**: Web Audio API (Synthesized SFX without external audio files)
 - **Storage**: `localStorage` API (Game state, gold coins, unlocked skins, player stats)
 
@@ -44,18 +44,19 @@
 ```text
 Multiplayer_Chess/
 ├── css/
-│   └── styles.css        # Core game styling, store themes & responsive UI
+│   └── styles.css             # Core game styling, store themes & responsive UI
+├── icons/
+│   ├── icon-192x192.png       # PWA app icon (192x192)
+│   └── icon-512x512.png       # PWA app icon (512x512)
 ├── js/
-│   ├── board.js          # Board geometry, 2P/3P/4P state & move calculations
-│   ├── main.js           # Game initialization & event handlers
-│   ├── players.js        # Turn management, AI evaluation & stats tracking
-│   ├── renderer.js       # Board graphics, piece skins & UI rendering
-│   └── script.js         # Core application logic & Web Audio synthesizer
-├── icon.png              # App icon
-├── index.html            # Game viewport markup & UI modals
-├── manifest.json         # Web App Manifest for PWA support
-├── sw.js                 # Service Worker for offline play & asset caching
-└── vercel.json           # Vercel deployment configuration
+│   └── script.js              # Core application logic, AI & Web Audio synthesizer
+├── apple-touch-icon.png       # iOS home screen icon (180x180)
+├── favicon.ico                # Multi-size browser favicon
+├── icon.png                   # Fallback app icon
+├── index.html                 # Game viewport markup & UI modals
+├── manifest.json              # Web App Manifest for PWA support
+├── README.md                  # Project documentation
+└── sw.js                      # Service Worker for offline play & asset caching
 ```
 ---
 

@@ -1,9 +1,6 @@
 /**
- * chessx.js — ChessX Multiplayer Chess (2–4 Players)
+ * script.js — RajaChess Multiplayer Chess (2–4 Players)
  * Single-file bundle (no ES modules) for direct file:// compatibility.
- *
- * Step 1: Board rendering + player count setup screen.
- * Steps 2+ to follow.
  */
 
 /* ════════════════════════════════════════════════════════════
@@ -239,9 +236,7 @@ function getActivePlayers(count) {
    ════════════════════════════════════════════════════════════ */
 let cellEls = []; // 2D array of <div> elements
 
-// Keep all interaction state explicitly initialized. The previous bundle
-// relied on implicit globals, so the first attempt to attach the board
-// listener could throw before a move was ever processed.
+// Keep all interaction state explicitly initialized.
 var boardState = [];
 var selectedCell = null;
 var validMoves = [];
@@ -275,8 +270,8 @@ function renderBoard(activePlayerIds) {
 
   // Apply / remove NS shape classes (cleared first)
   var allNS4Classes = [
-    'style-ns4-hex', 'style-ns4-ring', 'style-ns4-diamond',
-    'style-ns4-octagonal', 'style-ns4-circular', 'style-ns3-hexagonal', 'style-newstyle'
+    'style-ns4-diamond', 'style-ns4-octagonal',
+    'style-ns4-circular', 'style-ns3-hexagonal'
   ];
   allNS4Classes.forEach(function (cls) { boardEl.classList.remove(cls); });
   if (boardStyleMode === 'ns4-octagonal') boardEl.classList.add('style-ns4-octagonal');
@@ -382,7 +377,7 @@ function updateBoardShapeOverlay() {
   var svgNS = 'http://www.w3.org/2000/svg';
 
   if (boardStyleMode === 'ns3-hexagonal' || (boardStyleMode === 'newstyle' && typeof selectedPlayerCount !== 'undefined' && selectedPlayerCount === 3)) {
-    // 3P Hexagonal Chess Lock: symmetrical boundary matching the 3 player sectors (Red, Yellow, Green)
+    // 3P Hexagonal Chess Lock: symmetrical boundary matching the 3 player sectors (Gold, Sapphire, Emerald)
     var cutX = W * (3 / 14);
     var cutY = H * (3 / 14);
     var hexPoly = document.createElementNS(svgNS, 'polygon');
@@ -766,10 +761,10 @@ function removePiece(row, col) {
  * Places all pieces for all active players.
  *
  * Board zones:
- *   Red    (bottom) : back rank row 13, pawns row 12, cols 3-10
- *   Yellow (top)    : back rank row  0, pawns row  1, cols 3-10
- *   Green  (left)   : back rank col  0, pawns col  1, rows 3-10
- *   Blue   (right)  : back rank col 13, pawns col 12, rows 3-10
+ *   Gold     (bottom) : back rank row 13, pawns row 12, cols 3-10
+ *   Sapphire (top)    : back rank row  0, pawns row  1, cols 3-10
+ *   Emerald  (left)   : back rank col  0, pawns col  1, rows 3-10
+ *   Ruby     (right)  : back rank col 13, pawns col 12, rows 3-10
  */
 function placeAllPieces(activePlayerIds) {
   if (BOARD_SIZE === 8) {
@@ -868,7 +863,7 @@ var PIECE_LIMITS = { queen: 1, rook: 2, knight: 2, bishop: 2 };
 /* ════════════════════════════════════════════════════════════
    MOVE GENERATION
    Returns [{row, col, isCapture}] for each piece type.
-   Does NOT yet apply check-detection (Step 4).
+   Filtered for king safety by getLegalMoves().
    ════════════════════════════════════════════════════════════ */
 
 /**
@@ -1910,20 +1905,17 @@ function executeAIMove(playerId) {
 
   var chosen;
   if (selectedDifficulty === 'beginner') {
-    // Beginner (upgraded): uses intermediate scoring, picks from top-5 with randomness.
-    // Equivalent to old Advanced — still beatable but requires real strategy from human.
+    // Beginner: uses intermediate scoring, picks from top-5 with randomness.
     moves.sort(function (a, b) { return scoreMoveIntermediate(b) - scoreMoveIntermediate(a); });
     var topN = Math.min(5, moves.length);
     chosen = moves[Math.floor(Math.random() * topN)];
   } else if (selectedDifficulty === 'intermediate') {
-    // Intermediate (upgraded): uses advanced scoring, picks from top-2.
-    // Sharp positional play with only minimal randomness.
+    // Intermediate: uses advanced scoring, picks from top-2.
     moves.sort(function (a, b) { return scoreMoveAdvanced(b, playerId) - scoreMoveAdvanced(a, playerId); });
     var topN2 = Math.min(2, moves.length);
     chosen = moves[Math.floor(Math.random() * topN2)];
   } else {
-    // Advanced (upgraded): uses 1-ply deep look-ahead, always takes the single best move.
-    // Most aggressive and calculated — hardest to beat.
+    // Advanced: uses 1-ply deep look-ahead, always takes the single best move.
     moves.sort(function (a, b) { return scoreMoveDeep(b, playerId) - scoreMoveDeep(a, playerId); });
     chosen = moves[0];
   }
@@ -2004,8 +1996,6 @@ window.selectedPlayerCount = null;
 var selectedMode = null;   // 'friends' | 'computer'
 var selectedDifficulty = null; // 'beginner' | 'intermediate' | 'advanced'
 var selectedBoardStyle = null; // 'ordinary' | 'newstyle' (for 3/4 player only)
-var isNavigating = false;
-var isLoading = false;
 
 const setupScreen = document.getElementById('setup-screen');
 const gameScreen = document.getElementById('game-screen');
@@ -2096,7 +2086,7 @@ function selectBoardStyle(style) {
 
 function confirmBoardStyleAndStart() {
   if (!selectedBoardStyle) return;
-  // 4P + New Style → show sub-selector for Hex/Ring/Diamond
+  // 4P + New Style → show sub-selector for Octagonal/Diamond/Circular
   if (selectedPlayerCount === 4 && selectedBoardStyle === 'newstyle') {
     showScreen('ns4-style-screen');
     return;
@@ -2195,9 +2185,6 @@ document.querySelectorAll('.player-btn').forEach(function (btn) {
  * navigation (popstate) returns to that screen.
  */
 function _resetScreenState(id) {
-  isNavigating = false;
-  isLoading = false;
-
   switch (id) {
     case 'setup-screen':
       // Reset player-count selection and start button
@@ -2294,9 +2281,6 @@ function navigateBack(fallbackScreen) {
 }
 
 function showScreen(id, pushHistory) {
-  isNavigating = false;
-  isLoading = false;
-
   if (pushHistory !== false) {
     try {
       if (!history.state || (history.state.step !== id && history.state.screen !== id)) {
@@ -2342,10 +2326,6 @@ var SoundManager = {
     if (this.audioCtx && this.audioCtx.state === 'suspended') {
       this.audioCtx.resume();
     }
-  },
-
-  isMuted: function () {
-    return this.muted;
   },
 
   toggleMute: function () {
@@ -3055,8 +3035,6 @@ function startGame() {
 }
 
 function returnToMenu(pushHistory) {
-  isNavigating = false;
-  isLoading = false;
   resetGameTimer();
   selectedPlayerCount = null;
   selectedMode = null;
@@ -3085,10 +3063,6 @@ function returnToMenu(pushHistory) {
 
 /* ── SPA Popstate / Mobile Back Button & Gesture Handler ── */
 window.addEventListener('popstate', function (e) {
-  // Forcefully reset any navigation locks or loading flags
-  isNavigating = false;
-  isLoading = false;
-
   // ── Step 1: Dismiss any open modal/overlay first ──────────────────────────
 
   var statsModal = document.getElementById('stats-modal');

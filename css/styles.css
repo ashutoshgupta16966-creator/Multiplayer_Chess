@@ -1,5 +1,5 @@
 /* ============================================================
-   ChessX — Multiplayer Chess (2–4 Players)
+   RajaChess — Multiplayer Chess (2–4 Players)
    styles.css — Full design system + layout
    ============================================================ */
 
@@ -860,10 +860,6 @@ body.gameplay-active .bg-orb,
   flex-shrink: 0;
 }
 
-.player-name-text {
-  display: none !important;
-}
-
 .player-status-badge {
   font-size: 0.62rem;
   font-weight: 700;
@@ -871,16 +867,6 @@ body.gameplay-active .bg-orb,
   text-transform: uppercase;
   padding: 2px 6px;
   border-radius: 4px;
-}
-
-.badge-active {
-  background: rgba(34, 197, 94, 0.2);
-  color: #22c55e;
-}
-
-.badge-check {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
 }
 
 .badge-elim {
@@ -1266,7 +1252,7 @@ body.gameplay-active .bg-orb,
   cursor: pointer;
 }
 
-/* Highlight states (Step 2+) */
+/* Highlight states */
 .cell.selected {
   background: rgba(240, 192, 64, 0.55) !important;
   box-shadow: inset 0 0 0 2px var(--gold-400);
@@ -1343,27 +1329,27 @@ body.gameplay-active .bg-orb,
   transform: scale(1.14);
 }
 
-/* Player piece colors — White / Black / Golden / Green scheme */
+/* Player piece colors — base rules (high-contrast overrides below) */
 .piece.piece-red {
-  /* White player (bottom) */
+  /* Bottom player (Gold) */
   color: #f4f2ff;
   filter: drop-shadow(0 0 6px rgba(220, 220, 255, 0.45));
 }
 
 .piece.piece-yellow {
-  /* Sapphire player (top) */
+  /* Top player (Sapphire) */
   color: #0F52BA;
   filter: drop-shadow(0 0 7px rgba(15, 82, 186, 0.85));
 }
 
 .piece.piece-green {
-  /* Golden player (left) */
+  /* Left player (Emerald) */
   color: #f0c040;
   filter: drop-shadow(0 0 6px rgba(240, 192, 64, 0.85));
 }
 
 .piece.piece-blue {
-  /* Green player (right) */
+  /* Right player (Ruby) */
   color: #4ade80;
   filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.75));
 }
@@ -1539,10 +1525,6 @@ body.gameplay-active .bg-orb,
     margin: auto !important;
   }
 
-  .player-name-text {
-    display: none !important;
-  }
-
   .action-btn {
     margin: 0;
     padding: 6px 8px;
@@ -1592,13 +1574,6 @@ body.gameplay-active .bg-orb,
     height: 100%;
     min-width: 0;
     min-height: 0;
-  }
-
-  /* In-game board timer — visible on mobile below banners */
-  .board-timer-row {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 4px;
   }
 
   /* Right panel → compact bottom strip with auto-scrolling log */
@@ -2954,20 +2929,7 @@ body.skin-crystal .piece.piece-blue {
   text-shadow: 0 0 8px rgba(240, 192, 64, 0.6);
 }
 
-/* ── Install App Button ───────────────────────────────────── */
-.install-app-btn {
-  background: linear-gradient(135deg, rgba(240, 192, 64, 0.15), rgba(212, 137, 26, 0.15));
-  border: 1.5px solid rgba(240, 192, 64, 0.5) !important;
-  color: var(--gold-400) !important;
-  animation: installPulse 2.5s ease-in-out infinite alternate;
-}
-
-.install-app-btn:hover {
-  background: rgba(240, 192, 64, 0.25) !important;
-  border-color: var(--gold-400) !important;
-  box-shadow: 0 4px 16px rgba(240, 192, 64, 0.3) !important;
-}
-
+/* ── Install FAB Pulse Animation ──────────────────────────── */
 @keyframes installPulse {
   from {
     box-shadow: 0 0 0 0 rgba(240, 192, 64, 0);
@@ -3211,7 +3173,6 @@ body.skin-crystal .piece.piece-blue {
 
 /* ════════════════════════════════════════════════════════════
    INSTALL FAB — Floating Action Button (bottom-right corner)
-   Replaces the old .install-app-btn that lived inside the HUD.
    ════════════════════════════════════════════════════════════ */
 .install-fab {
   position: fixed;
@@ -3278,7 +3239,7 @@ body.skin-crystal .piece.piece-blue {
 }
 
 /* ════════════════════════════════════════════════════════════
-   BOARD THEME OVERRIDES (Task 6)
+   BOARD THEME OVERRIDES
    These 3-class selectors (.chess-board.mode-X.theme-Y) have
    HIGHER specificity than the 2-class global rules above and
    therefore win the !important cascade, making equipped store
@@ -3538,12 +3499,6 @@ body:not(.show-hud) .points-hud,
   border: 1.5px dashed rgba(255, 255, 255, 0.12) !important;
   background: rgba(255, 255, 255, 0.02) !important;
   opacity: 0.35 !important;
-}
-
-.badge-off {
-  background: rgba(255, 255, 255, 0.06) !important;
-  color: var(--text-muted) !important;
-  font-size: 0.58rem !important;
 }
 
 /* 4. Bottom / Right Panel — 2-Column Side-by-Side Flex Layout */
