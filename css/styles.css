@@ -14,7 +14,10 @@
 
 :root {
   /* Palette */
-  --bg-deep: #060d1f;
+  --bg-top: #18134a;
+  --bg-mid: #26185e;
+  --bg-bottom: #301342;
+  --bg-deep: #18134a;
   --bg-card: #13112a;
   --bg-surface: #1c1938;
   --bg-hover: #242040;
@@ -60,8 +63,8 @@ html,
 body {
   height: 100%;
   font-family: 'Inter', system-ui, sans-serif;
-  background: linear-gradient(180deg, #060d1f 0%, #0b1938 55%, #0f295c 100%);
-  background-color: var(--bg-deep);
+  background-color: var(--bg-top);
+  background-image: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%);
   background-attachment: fixed;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
@@ -124,11 +127,13 @@ body:has(#game-screen.active),
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  /* Dark navy to deep blue gradient */
+  /* Royal evening gradient + 4 soft player-seat radial glows */
   background:
-    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(15, 41, 92, 0.55) 0%, transparent 70%),
-    radial-gradient(ellipse 75% 55% at 50% 100%, rgba(11, 25, 56, 0.65) 0%, transparent 75%),
-    linear-gradient(180deg, #060d1f 0%, #0b1938 55%, #0f295c 100%);
+    radial-gradient(ellipse 60% 60% at 50% 0%, rgba(37, 99, 235, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 0% 50%, rgba(34, 197, 94, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 100% 50%, rgba(236, 72, 153, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 50% 100%, rgba(240, 192, 64, 0.10) 0%, transparent 70%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%);
 }
 
 .bg-orb {
@@ -149,8 +154,8 @@ body.gameplay-active .bg-orb,
 .orb-1 {
   width: 700px;
   height: 700px;
-  background: radial-gradient(circle at 40% 40%, #0f295c 0%, #0b1938 50%, transparent 72%);
-  opacity: 0.32;
+  background: radial-gradient(circle at 40% 40%, rgba(37, 99, 235, 0.45) 0%, rgba(42, 26, 102, 0.35) 50%, transparent 72%);
+  opacity: 0.22;
   top: -280px;
   left: -220px;
   animation-delay: 0s;
@@ -159,8 +164,8 @@ body.gameplay-active .bg-orb,
 .orb-2 {
   width: 550px;
   height: 550px;
-  background: radial-gradient(circle at 60% 60%, #163a7a 0%, #0b1938 50%, transparent 72%);
-  opacity: 0.26;
+  background: radial-gradient(circle at 60% 60%, rgba(240, 192, 64, 0.32) 0%, rgba(51, 21, 70, 0.3) 50%, transparent 72%);
+  opacity: 0.12;
   bottom: -180px;
   right: -160px;
   animation-delay: -12s;
@@ -170,8 +175,8 @@ body.gameplay-active .bg-orb,
 .orb-3 {
   width: 360px;
   height: 360px;
-  background: radial-gradient(circle, #0f295c, transparent 72%);
-  opacity: 0.20;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.4), transparent 72%);
+  opacity: 0.16;
   top: 35%;
   left: 60%;
   animation-delay: -20s;
@@ -181,8 +186,8 @@ body.gameplay-active .bg-orb,
 .orb-4 {
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle at 50% 50%, #0b1938 0%, #060d1f 55%, transparent 75%);
-  opacity: 0.28;
+  background: radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.35) 0%, rgba(26, 20, 80, 0.3) 55%, transparent 75%);
+  opacity: 0.18;
   top: 25%;
   left: -120px;
   animation-delay: -8s;
@@ -1034,16 +1039,15 @@ body.gameplay-active .bg-orb,
   position: relative;
   min-width: 0;
   min-height: 0;
-  /* Chess-themed background: center spotlight + large checkerboard pattern */
-  background-color: #09081a;
+  /* Chess-themed background: subtle checkerboard pattern over royal evening backdrop */
+  background-color: transparent;
   background-image:
-    radial-gradient(ellipse 80% 80% at 50% 50%, rgba(88, 48, 190, 0.14) 0%, transparent 65%),
-    radial-gradient(ellipse 28% 28% at 6% 6%, rgba(240, 192, 64, 0.06) 0%, transparent 100%),
-    radial-gradient(ellipse 28% 28% at 94% 6%, rgba(240, 192, 64, 0.06) 0%, transparent 100%),
-    radial-gradient(ellipse 28% 28% at 6% 94%, rgba(240, 192, 64, 0.06) 0%, transparent 100%),
-    radial-gradient(ellipse 28% 28% at 94% 94%, rgba(240, 192, 64, 0.06) 0%, transparent 100%),
-    repeating-conic-gradient(rgba(255, 255, 255, 0.026) 0% 25%, rgba(0, 0, 0, 0.01) 25% 50%);
-  background-size: cover, cover, cover, cover, cover, 62px 62px;
+    radial-gradient(ellipse 60% 60% at 50% 0%, rgba(37, 99, 235, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 0% 50%, rgba(34, 197, 94, 0.10) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 100% 50%, rgba(236, 72, 153, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 50% 100%, rgba(240, 192, 64, 0.12) 0%, transparent 70%),
+    repeating-conic-gradient(rgba(255, 255, 255, 0.024) 0% 25%, rgba(0, 0, 0, 0.02) 25% 50%);
+  background-size: cover, cover, cover, cover, 62px 62px;
 }
 
 /* Faint oversized king symbol — purely decorative */
@@ -1765,7 +1769,7 @@ body.gameplay-active .bg-orb,
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(11, 10, 26, 0.85);
+  background: rgba(20, 15, 60, 0.84);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
