@@ -2258,6 +2258,50 @@ body.show-hud .points-hud {
   padding-left: 10px;
 }
 
+/* ── QR Share Card (Home Screen) ── */
+.qr-share-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 24px 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  text-align: center;
+}
+
+.qr-share-heading {
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+}
+
+.qr-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 152px;
+  height: 152px;
+  max-width: 100%;
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.qr-code-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* ── Store Screen Wrapper ── */
 .store-screen-wrapper {
   align-items: center;
@@ -3822,6 +3866,10 @@ body:not(.show-hud) .points-hud,
     flex-wrap: wrap;
     padding: 12px 16px;
     gap: 8px;
+  }
+
+  .qr-share-card {
+    padding: 20px 16px;
   }
 
   .store-header {

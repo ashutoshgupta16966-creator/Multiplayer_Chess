@@ -3,6 +3,9 @@
  * Single-file bundle (no ES modules) for direct file:// compatibility.
  */
 
+/* Live game URL encoded into the home screen QR code */
+const LIVE_GAME_URL = 'https://multiplayer-chess-nldn.onrender.com/';
+
 /* ════════════════════════════════════════════════════════════
    BOARD GEOMETRY
    14×14 cross-shaped board.
@@ -3182,9 +3185,42 @@ try {
   }
 } catch (e) { }
 
+/**
+ * Render the home screen QR code pointing to LIVE_GAME_URL using offline qrcode-generator.
+ */
+function initShareQrCode() {
+  var container = document.getElementById('qr-share-code');
+  if (!container || typeof qrcode !== 'function') return;
+
+  var qr = qrcode(0, 'M');
+  qr.addData(LIVE_GAME_URL);
+  qr.make();
+
+  var count = qr.getModuleCount();
+  var quiet = 2;
+  var size = count + quiet * 2;
+  var pathData = '';
+
+  for (var r = 0; r < count; r++) {
+    for (var c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) {
+        pathData += 'M' + (c + quiet) + ' ' + (r + quiet) + 'h1v1h-1z';
+      }
+    }
+  }
+
+  container.innerHTML =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '" ' +
+    'shape-rendering="crispEdges" aria-hidden="true">' +
+    '<rect width="' + size + '" height="' + size + '" fill="#ffffff"/>' +
+    '<path d="' + pathData + '" fill="#000000"/>' +
+    '</svg>';
+}
+
 showScreen('setup-screen', false);
 initParticleCanvas();
 updateCapturedArea();
+initShareQrCode();
 
 /* ════════════════════════════════════════════════════════════
    GAME TIMER — Single unified implementation
