@@ -2303,10 +2303,12 @@ function showScreen(id, pushHistory) {
     document.documentElement.classList.add('gameplay-active');
     document.body.classList.add('gameplay-active');
     document.body.classList.remove('show-hud');
+    document.body.classList.remove('is-home-screen');
   } else {
     document.documentElement.classList.remove('gameplay-active');
     document.body.classList.remove('gameplay-active');
     document.body.classList.add('show-hud');
+    document.body.classList.toggle('is-home-screen', id === 'setup-screen');
   }
 
   if (typeof PointsManager !== 'undefined') {
@@ -3066,7 +3068,18 @@ function returnToMenu(pushHistory) {
 
 /* ── SPA Popstate / Mobile Back Button & Gesture Handler ── */
 window.addEventListener('popstate', function (e) {
+  if (_ignoreNextQrModalPopstate) {
+    _ignoreNextQrModalPopstate = false;
+    return;
+  }
+
   // ── Step 1: Dismiss any open modal/overlay first ──────────────────────────
+
+  var qrModal = document.getElementById('qr-modal');
+  if (qrModal && (qrModal.classList.contains('active') || qrModal.getAttribute('aria-hidden') === 'false')) {
+    closeQrModal(true);
+    return;
+  }
 
   var statsModal = document.getElementById('stats-modal');
   if (statsModal && (statsModal.classList.contains('active') || statsModal.getAttribute('aria-hidden') === 'false')) {
@@ -3185,37 +3198,136 @@ try {
   }
 } catch (e) { }
 
+var _ignoreNextQrModalPopstate = false;
+var _qrCopyFeedbackTimer = null;
+
 /**
- * Render the home screen QR code pointing to LIVE_GAME_URL using offline qrcode-generator.
+ * Render the QR code pointing to LIVE_GAME_URL using offline qrcode-generator.
  */
 function initShareQrCode() {
   var container = document.getElementById('qr-share-code');
-  if (!container || typeof qrcode !== 'function') return;
+  if (container && !container.querySelector('svg') && typeof qrcode === 'function') {
+    var qr = qrcode(0, 'M');
+    qr.addData(LIVE_GAME_URL);
+    qr.make();
 
-  var qr = qrcode(0, 'M');
-  qr.addData(LIVE_GAME_URL);
-  qr.make();
+    var count = qr.getModuleCount();
+    var quiet = 2;
+    var size = count + quiet * 2;
+    var pathData = '';
 
-  var count = qr.getModuleCount();
-  var quiet = 2;
-  var size = count + quiet * 2;
-  var pathData = '';
-
-  for (var r = 0; r < count; r++) {
-    for (var c = 0; c < count; c++) {
-      if (qr.isDark(r, c)) {
-        pathData += 'M' + (c + quiet) + ' ' + (r + quiet) + 'h1v1h-1z';
+    for (var r = 0; r < count; r++) {
+      for (var c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) {
+          pathData += 'M' + (c + quiet) + ' ' + (r + quiet) + 'h1v1h-1z';
+        }
       }
     }
+
+    container.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '" ' +
+      'shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect width="' + size + '" height="' + size + '" fill="#ffffff"/>' +
+      '<path d="' + pathData + '" fill="#000000"/>' +
+      '</svg>';
   }
 
-  container.innerHTML =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '" ' +
-    'shape-rendering="crispEdges" aria-hidden="true">' +
-    '<rect width="' + size + '" height="' + size + '" fill="#ffffff"/>' +
-    '<path d="' + pathData + '" fill="#000000"/>' +
-    '</svg>';
+  var linkEl = document.getElementById('qr-link-text');
+  if (linkEl) linkEl.textContent = LIVE_GAME_URL;
 }
+
+function _setQrCopyLabel(copied) {
+  var btn = document.getElementById('qr-copy-link-btn');
+  var label = document.getElementById('qr-copy-btn-label');
+  if (btn) btn.classList.toggle('copied', !!copied);
+  if (label) label.textContent = copied ? 'Copied!' : 'Copy Link';
+}
+
+function openQrModal() {
+  _ignoreNextQrModalPopstate = false;
+  initShareQrCode();
+  _setQrCopyLabel(false);
+
+  var modal = document.getElementById('qr-modal');
+  if (!modal) return;
+
+  modal.classList.add('active');
+  modal.setAttribute('aria-hidden', 'false');
+  try {
+    if (!history.state || history.state.modal !== 'qr-modal') {
+      window.history.pushState({ modal: 'qr-modal' }, '', window.location.search);
+    }
+  } catch (e) { }
+}
+
+function closeQrModal(fromHistory) {
+  var modal = document.getElementById('qr-modal');
+  if (modal) {
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  // Ensure buttons remain live and unfrozen after closing the modal
+  document.querySelectorAll('button:not(#undo-btn):not([disabled])').forEach(function (btn) {
+    btn.style.pointerEvents = '';
+  });
+
+  if (!fromHistory && history.state && history.state.modal === 'qr-modal') {
+    _ignoreNextQrModalPopstate = true;
+    try {
+      window.history.back();
+    } catch (e) {
+      _ignoreNextQrModalPopstate = false;
+    }
+  }
+}
+
+function copyShareQrLink() {
+  var onCopied = function () {
+    _setQrCopyLabel(true);
+    if (_qrCopyFeedbackTimer) clearTimeout(_qrCopyFeedbackTimer);
+    _qrCopyFeedbackTimer = setTimeout(function () {
+      _setQrCopyLabel(false);
+    }, 2000);
+  };
+
+  var fallbackCopy = function () {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = LIVE_GAME_URL;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      onCopied();
+    } catch (e) { }
+  };
+
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(LIVE_GAME_URL).then(onCopied).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+
+var _qrModalOverlay = document.getElementById('qr-modal');
+if (_qrModalOverlay) {
+  _qrModalOverlay.addEventListener('click', function (e) {
+    if (e.target === _qrModalOverlay) closeQrModal();
+  });
+}
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    var qrM = document.getElementById('qr-modal');
+    if (qrM && qrM.classList.contains('active')) {
+      closeQrModal();
+    }
+  }
+});
 
 showScreen('setup-screen', false);
 initParticleCanvas();

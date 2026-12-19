@@ -73,6 +73,20 @@
         </button>
       </div>
     </div>
+    <button type="button" class="qr-top-btn" id="qr-open-btn" onclick="openQrModal()"
+      aria-label="Show QR code to play on another phone" title="Scan QR to play on another phone">
+      <svg class="qr-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="square" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+        <rect x="14" y="14" width="3" height="3" fill="currentColor" stroke="none" />
+        <rect x="18" y="14" width="3" height="3" fill="currentColor" stroke="none" />
+        <rect x="14" y="18" width="3" height="3" fill="currentColor" stroke="none" />
+        <rect x="18" y="18" width="3" height="3" fill="currentColor" stroke="none" />
+      </svg>
+      <span class="qr-top-label">QR</span>
+    </button>
   </header>
 
 
@@ -190,12 +204,6 @@
         <span class="store-open-text">Shahi Khazana</span>
         <span class="store-open-sub">Themes · Skins · Shapes</span>
       </button>
-
-      <!-- Scan to Play QR Card -->
-      <section class="qr-share-card" aria-label="Scan to play on another phone">
-        <h3 class="qr-share-heading">Scan to play on another phone</h3>
-        <div id="qr-share-code" class="qr-code-box" role="img" aria-label="QR code to open RajaChess on another phone"></div>
-      </section>
 
       <!-- Creator credit -->
       <div class="creator-credit" aria-label="Created By Ashutosh Gupta"><span class="credit-initial">C</span>reated
@@ -618,6 +626,35 @@
       <div class="badges-grid" id="badges-grid"></div>
 
       <button class="modal-close-btn" onclick="closeStatsModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- ═══ QR Share Modal ═══ -->
+  <div id="qr-modal" class="modal-overlay qr-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true"
+    aria-labelledby="qr-modal-title">
+    <div class="modal-content qr-modal-content">
+      <div class="stats-modal-header qr-modal-header">
+        <div class="stats-title-group">
+          <span class="qr-modal-icon" aria-hidden="true">📱</span>
+          <h2 class="modal-title qr-modal-title" id="qr-modal-title">Scan to Play</h2>
+        </div>
+        <button type="button" class="stats-close-x qr-modal-close-x" id="qr-modal-close-btn" onclick="closeQrModal()"
+          aria-label="Close QR Modal">&times;</button>
+      </div>
+
+      <p class="qr-modal-subtitle">Scan with another phone's camera to open RajaChess.</p>
+
+      <div id="qr-share-code" class="qr-code-box qr-modal-code-box" role="img"
+        aria-label="QR code to open RajaChess on another phone"></div>
+
+      <div class="qr-link-display" id="qr-link-text"></div>
+
+      <div class="qr-modal-actions">
+        <button type="button" class="qr-copy-btn" id="qr-copy-link-btn" onclick="copyShareQrLink()">
+          <span aria-hidden="true">📋</span>
+          <span id="qr-copy-btn-label">Copy Link</span>
+        </button>
+      </div>
     </div>
   </div>
 

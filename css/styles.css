@@ -2258,48 +2258,157 @@ body.show-hud .points-hud {
   padding-left: 10px;
 }
 
-/* ── QR Share Card (Home Screen) ── */
-.qr-share-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 24px 28px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(12px);
-  text-align: center;
+/* ── Top-Right QR Button & QR Share Modal ── */
+body:not(.is-home-screen) .qr-top-btn {
+  display: none !important;
 }
 
-.qr-share-heading {
-  font-family: 'Cinzel', serif;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  letter-spacing: 0.03em;
-  line-height: 1.35;
+.qr-top-btn {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: rgba(15, 12, 35, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(240, 192, 64, 0.45);
+  border-radius: 12px;
+  color: var(--gold-400);
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(240, 192, 64, 0.15);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+.qr-top-btn:hover {
+  background: rgba(240, 192, 64, 0.18);
+  border-color: var(--gold-400);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(240, 192, 64, 0.3);
+}
+
+.qr-top-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.qr-top-label {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.qr-modal-overlay {
+  z-index: 10050;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.qr-modal-content {
+  max-width: 380px !important;
+  width: 100%;
+  padding: 24px 24px 26px !important;
+}
+
+.qr-modal-header {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+}
+
+.qr-modal-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.qr-modal-title {
+  font-size: 1.25rem;
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.qr-modal-subtitle {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-bottom: 18px;
 }
 
 .qr-code-box {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 152px;
-  height: 152px;
+  width: 180px;
+  height: 180px;
   max-width: 100%;
-  padding: 10px;
+  margin: 0 auto 14px;
+  padding: 12px;
   background: #ffffff;
   border-radius: 14px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 .qr-code-box svg {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.qr-link-display {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin-bottom: 16px;
+  word-break: break-all;
+  user-select: all;
+}
+
+.qr-modal-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.qr-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 18px;
+  background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+  border: none;
+  border-radius: var(--radius-md);
+  color: #1a1040;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.qr-copy-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(240, 192, 64, 0.3);
+}
+
+.qr-copy-btn.copied {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #052e16;
 }
 
 /* ── Store Screen Wrapper ── */
@@ -3769,6 +3878,16 @@ body:not(.show-hud) .points-hud,
    .chess-board.mode-2p) so desktop (> 800px) stays identical.
    ════════════════════════════════════════════════════════════ */
 @media (max-width: 800px) {
+  .top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: 8px;
+    z-index: 1000;
+  }
+
   .chess-board.mode-2p {
     width: min(100%, 100vw - 16px);
     max-width: 464px;
@@ -3868,8 +3987,20 @@ body:not(.show-hud) .points-hud,
     gap: 8px;
   }
 
-  .qr-share-card {
-    padding: 20px 16px;
+  .qr-top-btn {
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .qr-top-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .qr-top-label {
+    font-size: 0.58rem;
   }
 
   .store-header {
@@ -3885,5 +4016,53 @@ body:not(.show-hud) .points-hud,
   .store-tab {
     padding: 8px 12px;
     font-size: 0.85rem;
+  }
+}
+
+/* Keep top HUD controls and top-right QR square button cleanly aligned on 360px–470px phones */
+@media (max-width: 470px) {
+  body.is-home-screen .top-bar {
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  body.is-home-screen .points-hud {
+    margin: 0;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 4px 5px;
+  }
+
+  body.is-home-screen .hud-scroll-inner {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  body.is-home-screen .hud-item.points-box {
+    padding: 3px 6px;
+    gap: 3px;
+    font-size: 0.72rem;
+  }
+
+  body.is-home-screen #top-bar #game-timer-box {
+    padding: 3px 6px !important;
+    gap: 3px;
+    font-size: 0.73rem !important;
+  }
+
+  body.is-home-screen .points-hud .hud-btn {
+    padding: 4px 6px;
+    gap: 3px;
+    font-size: 0.69rem;
+  }
+
+  body.is-home-screen .qr-top-btn {
+    position: static;
+    transform: none;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
   }
 }
