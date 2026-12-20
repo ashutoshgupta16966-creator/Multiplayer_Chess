@@ -2303,10 +2303,12 @@ function showScreen(id, pushHistory) {
     document.documentElement.classList.add('gameplay-active');
     document.body.classList.add('gameplay-active');
     document.body.classList.remove('show-hud');
+    document.body.classList.remove('is-home-screen');
   } else {
     document.documentElement.classList.remove('gameplay-active');
     document.body.classList.remove('gameplay-active');
     document.body.classList.add('show-hud');
+    document.body.classList.toggle('is-home-screen', id === 'setup-screen');
   }
 
   if (typeof PointsManager !== 'undefined') {

@@ -4027,3 +4027,70 @@ body:not(.show-hud) .points-hud,
     padding: 1.5px;
   }
 }
+
+/* ── Home Screen Only: Compact 2x2 Top HUD (without 00:00 timer pill) ── */
+body.is-home-screen #top-bar #game-timer-box {
+  display: none !important;
+}
+
+body.is-home-screen .points-hud {
+  padding: 8px 12px;
+  border-radius: 22px;
+  max-width: calc(100vw - 24px);
+}
+
+body.is-home-screen .hud-scroll-inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 7px 9px;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+body.is-home-screen .hud-item.points-box,
+body.is-home-screen .points-hud .hud-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 600px) {
+  body.is-home-screen .points-hud {
+    padding: 7px 10px;
+    border-radius: 20px;
+    max-width: calc(100vw - 24px);
+  }
+
+  body.is-home-screen .hud-scroll-inner {
+    gap: 6px 8px;
+    overflow: visible;
+  }
+
+  body.is-home-screen .hud-item.points-box {
+    padding: 4px 10px;
+    gap: 4px;
+    font-size: 0.78rem;
+  }
+
+  body.is-home-screen .points-hud-coin {
+    font-size: 0.96rem;
+  }
+
+  body.is-home-screen .points-hud-label {
+    font-size: 0.70rem;
+  }
+
+  body.is-home-screen .points-hud .hud-btn {
+    padding: 4px 10px;
+    gap: 5px;
+    font-size: 0.74rem;
+  }
+
+  body.is-home-screen .points-hud .qr-pill-square {
+    width: 15px;
+    height: 15px;
+    padding: 1.5px;
+  }
+}
