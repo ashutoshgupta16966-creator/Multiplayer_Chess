@@ -234,6 +234,7 @@ body.gameplay-active .bg-orb,
 
 /* Logo */
 .logo-area {
+  position: relative;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -2258,57 +2259,57 @@ body.show-hud .points-hud {
   padding-left: 10px;
 }
 
-/* ── Top-Right QR Button & QR Share Modal ── */
-body:not(.is-home-screen) .qr-top-btn {
-  display: none !important;
-}
-
-.qr-top-btn {
+/* ── Home QR Button (beside Sun icon) & QR Share Modal ── */
+.qr-home-btn {
   position: absolute;
-  top: 50%;
-  right: 16px;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
-  padding: 4px;
+  top: 8px;
+  left: calc(50% + 48px);
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  background: rgba(15, 12, 35, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1.5px solid rgba(240, 192, 64, 0.45);
-  border-radius: 12px;
-  color: var(--gold-400);
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border: none;
   cursor: pointer;
-  pointer-events: auto;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(240, 192, 64, 0.15);
-  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
-.qr-top-btn:hover {
-  background: rgba(240, 192, 64, 0.18);
-  border-color: var(--gold-400);
-  color: #fff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(240, 192, 64, 0.3);
+.qr-home-btn:hover {
+  transform: translateY(-1px);
 }
 
-.qr-top-icon {
-  width: 18px;
-  height: 18px;
+.qr-home-btn:active {
+  transform: scale(0.96);
+}
+
+.qr-home-square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 4px;
+  background: #ffffff;
+  border-radius: 7px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.qr-home-icon {
   display: block;
-  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.qr-top-label {
+.qr-home-label {
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 700;
   line-height: 1;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-align: center;
 }
 
 .qr-modal-overlay {
@@ -3878,16 +3879,6 @@ body:not(.show-hud) .points-hud,
    .chess-board.mode-2p) so desktop (> 800px) stays identical.
    ════════════════════════════════════════════════════════════ */
 @media (max-width: 800px) {
-  .top-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    padding: 8px;
-    z-index: 1000;
-  }
-
   .chess-board.mode-2p {
     width: min(100%, 100vw - 16px);
     max-width: 464px;
@@ -3987,22 +3978,6 @@ body:not(.show-hud) .points-hud,
     gap: 8px;
   }
 
-  .qr-top-btn {
-    right: 10px;
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-  }
-
-  .qr-top-icon {
-    width: 16px;
-    height: 16px;
-  }
-
-  .qr-top-label {
-    font-size: 0.58rem;
-  }
-
   .store-header {
     flex-wrap: wrap;
     gap: 12px;
@@ -4016,53 +3991,5 @@ body:not(.show-hud) .points-hud,
   .store-tab {
     padding: 8px 12px;
     font-size: 0.85rem;
-  }
-}
-
-/* Keep top HUD controls and top-right QR square button cleanly aligned on 360px–470px phones */
-@media (max-width: 470px) {
-  body.is-home-screen .top-bar {
-    justify-content: space-between;
-    gap: 6px;
-    padding: 8px;
-  }
-
-  body.is-home-screen .points-hud {
-    margin: 0;
-    flex: 0 1 auto;
-    min-width: 0;
-    padding: 4px 5px;
-  }
-
-  body.is-home-screen .hud-scroll-inner {
-    flex-wrap: nowrap;
-    gap: 4px;
-  }
-
-  body.is-home-screen .hud-item.points-box {
-    padding: 3px 6px;
-    gap: 3px;
-    font-size: 0.72rem;
-  }
-
-  body.is-home-screen #top-bar #game-timer-box {
-    padding: 3px 6px !important;
-    gap: 3px;
-    font-size: 0.73rem !important;
-  }
-
-  body.is-home-screen .points-hud .hud-btn {
-    padding: 4px 6px;
-    gap: 3px;
-    font-size: 0.69rem;
-  }
-
-  body.is-home-screen .qr-top-btn {
-    position: static;
-    transform: none;
-    flex-shrink: 0;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
   }
 }
