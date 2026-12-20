@@ -234,7 +234,6 @@ body.gameplay-active .bg-orb,
 
 /* Logo */
 .logo-area {
-  position: relative;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -2259,57 +2258,34 @@ body.show-hud .points-hud {
   padding-left: 10px;
 }
 
-/* ── Home QR Button (beside Sun icon) & QR Share Modal ── */
-.qr-home-btn {
-  position: absolute;
-  top: 8px;
-  left: calc(50% + 48px);
+/* ── Top Pill Bar QR Button & QR Share Modal ── */
+.qr-open-btn {
+  color: #ffffff;
+}
+
+.qr-pill-square {
   display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.18s ease, opacity 0.18s ease;
-}
-
-.qr-home-btn:hover {
-  transform: translateY(-1px);
-}
-
-.qr-home-btn:active {
-  transform: scale(0.96);
-}
-
-.qr-home-square {
-  display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  padding: 4px;
+  width: 16px;
+  height: 16px;
+  padding: 2px;
   background: #ffffff;
-  border-radius: 7px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
-.qr-home-icon {
+.qr-pill-icon {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.qr-home-label {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 11px;
+.qr-pill-text {
+  color: #ffffff;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  text-align: center;
 }
 
 .qr-modal-overlay {
@@ -3950,6 +3926,13 @@ body:not(.show-hud) .points-hud,
     white-space: nowrap;
   }
 
+  .points-hud .qr-pill-square {
+    width: 15px;
+    height: 15px;
+    padding: 1.5px;
+    border-radius: 3px;
+  }
+
   /* Stack bottom action row: main CTA full width on top, Back below */
   .setup-card {
     padding: 24px 16px;
@@ -3991,5 +3974,56 @@ body:not(.show-hud) .points-hud,
   .store-tab {
     padding: 8px 12px;
     font-size: 0.85rem;
+  }
+}
+
+/* Fit all 5 top HUD pills cleanly on a single row on 360px–440px phones */
+@media (max-width: 440px) {
+  .top-bar {
+    padding: 8px 6px;
+  }
+
+  .points-hud {
+    max-width: calc(100vw - 12px);
+    padding: 4px 5px;
+  }
+
+  .hud-scroll-inner {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 3px;
+    overflow-x: auto;
+  }
+
+  .hud-item.points-box {
+    padding: 3px 5px;
+    gap: 3px;
+    font-size: 0.68rem;
+  }
+
+  .points-hud-coin {
+    font-size: 0.82rem;
+  }
+
+  .points-hud-label {
+    font-size: 0.62rem;
+  }
+
+  #top-bar #game-timer-box {
+    padding: 3px 5px !important;
+    gap: 3px;
+    font-size: 0.70rem !important;
+  }
+
+  .points-hud .hud-btn {
+    padding: 3px 5px;
+    gap: 3px;
+    font-size: 0.67rem;
+  }
+
+  .points-hud .qr-pill-square {
+    width: 15px;
+    height: 15px;
+    padding: 1.5px;
   }
 }
