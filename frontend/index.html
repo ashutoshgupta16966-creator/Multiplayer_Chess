@@ -52,9 +52,26 @@
       <!-- Scrollable inner container — prevents horizontal overflow on mobile -->
       <div class="hud-scroll-inner">
         <div class="hud-item points-box">
-          <span class="points-hud-coin">🪙</span>
-          <span class="points-hud-value" id="points-hud-value">0</span>
-          <span class="points-hud-label">pts</span>
+          <span class="points-hud-coin" aria-hidden="true">
+            <span class="points-coin-emoji">🪙</span>
+            <svg class="points-coin-svg" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="coinFace" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fff099" />
+                  <stop offset="45%" stop-color="#f7c93e" />
+                  <stop offset="100%" stop-color="#b8780f" />
+                </radialGradient>
+              </defs>
+              <circle cx="14" cy="14" r="12.5" fill="url(#coinFace)" stroke="#ffe680" stroke-width="1.2" />
+              <circle cx="14" cy="14" r="9.4" fill="none" stroke="#9e6208" stroke-width="1.1" />
+              <path d="M9.5 18.2h9M10.8 18.2v-5.2M14 18.2v-5.2M17.2 18.2v-5.2M9.2 13h9.6L14 9.2 9.2 13z"
+                stroke="#7a4804" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </svg>
+          </span>
+          <span class="points-hud-text">
+            <span class="points-hud-value" id="points-hud-value">0</span>
+            <span class="points-hud-label">pts</span>
+          </span>
         </div>
         <!-- Timer Display strictly inside Top Navigation Bar Header -->
         <div id="game-timer-box" class="hud-item timer-box" aria-label="Game Timer">
@@ -70,6 +87,30 @@
           aria-label="Open Stats & Badges">
           <span class="stats-open-icon">🏆</span>
           <span class="stats-open-text">Stats</span>
+        </button>
+        <button type="button" class="hud-btn hud-store-btn" id="hud-store-btn" onclick="openStore()"
+          aria-label="Open Shahi Khazana Store">
+          <span class="hud-store-icon" aria-hidden="true">
+            <svg class="hud-chest-svg" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="chestLid" x1="0" y1="0" x2="0" y2="12" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e39a2b" />
+                  <stop offset="100%" stop-color="#9e4d12" />
+                </linearGradient>
+                <linearGradient id="chestBase" x1="0" y1="10" x2="0" y2="23" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#b55f1b" />
+                  <stop offset="100%" stop-color="#6a2e08" />
+                </linearGradient>
+              </defs>
+              <path d="M3 11C3 6.2 6.8 3 11.5 3h5C21.2 3 25 6.2 25 11H3z" fill="url(#chestLid)" stroke="#f5cb5c" stroke-width="1.4" />
+              <rect x="2.5" y="10.5" width="23" height="11.5" rx="2.5" fill="url(#chestBase)" stroke="#f5cb5c" stroke-width="1.4" />
+              <rect x="6.5" y="3.5" width="2.2" height="18" fill="#f5cb5c" opacity="0.88" />
+              <rect x="19.3" y="3.5" width="2.2" height="18" fill="#f5cb5c" opacity="0.88" />
+              <rect x="11.4" y="10.2" width="5.2" height="5.6" rx="1.2" fill="#ffe074" stroke="#8a5206" stroke-width="1" />
+              <circle cx="14" cy="12.7" r="1.05" fill="#6b3b03" />
+            </svg>
+          </span>
+          <span class="hud-store-text">Shahi Khazana</span>
         </button>
         <button type="button" class="hud-btn qr-open-btn" id="qr-open-btn" onclick="openQrModal()"
           aria-label="Show QR code to play on another phone" title="Scan QR to play on another phone">
@@ -111,6 +152,44 @@
       <div class="bg-orb orb-2"></div>
       <div class="bg-orb orb-3"></div>
       <div class="bg-orb orb-4"></div>
+      <svg class="home-gold-waves" viewBox="0 0 1440 280" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="waveFill1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#6b31a8" stop-opacity="0.22" />
+            <stop offset="45%" stop-color="#b87ce8" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#4e1d8a" stop-opacity="0.26" />
+          </linearGradient>
+          <linearGradient id="waveFill2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f0c040" stop-opacity="0.12" />
+            <stop offset="50%" stop-color="#9e4ce0" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#f0c040" stop-opacity="0.08" />
+          </linearGradient>
+          <linearGradient id="waveStrokeGold" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#c97a28" stop-opacity="0.15" />
+            <stop offset="28%" stop-color="#ffd76a" stop-opacity="0.95" />
+            <stop offset="58%" stop-color="#f5b833" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#7c3fb8" stop-opacity="0.12" />
+          </linearGradient>
+          <linearGradient id="waveStrokeViolet" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d789ff" stop-opacity="0.1" />
+            <stop offset="42%" stop-color="#e8b86a" stop-opacity="0.45" />
+            <stop offset="80%" stop-color="#a855f7" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#7e22ce" stop-opacity="0.08" />
+          </linearGradient>
+          <filter id="waveGlow" x="-10%" y="-40%" width="120%" height="180%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <path d="M-40,145 C240,85 480,220 820,165 C1100,120 1280,105 1480,140 L1480,300 L-40,300 Z" fill="url(#waveFill1)" />
+        <path d="M-40,175 C260,115 520,235 890,190 C1160,155 1300,125 1480,165 L1480,300 L-40,300 Z" fill="url(#waveFill2)" />
+        <path d="M-40,152 C210,115 410,185 680,210 C960,235 1210,145 1480,128" fill="none" stroke="url(#waveStrokeViolet)" stroke-width="2.5" />
+        <path d="M-40,188 C190,122 390,152 670,222 C930,285 1190,182 1480,150" fill="none" stroke="url(#waveStrokeGold)" stroke-width="3.2" filter="url(#waveGlow)" />
+        <path d="M-40,212 C230,172 520,248 860,208 C1130,176 1310,160 1480,198" fill="none" stroke="url(#waveStrokeViolet)" stroke-width="1.6" />
+      </svg>
     </div>
 
     <div class="setup-content">

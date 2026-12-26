@@ -4028,69 +4028,495 @@ body:not(.show-hud) .points-hud,
   }
 }
 
-/* ── Home Screen Only: Compact 2x2 Top HUD (without 00:00 timer pill) ── */
-body.is-home-screen #top-bar #game-timer-box {
+/* ── Home Screen Only: Reference-Locked Layout & Theme ── */
+/* Hide top-bar Shahi Khazana tile and custom coin SVG on non-home screens */
+body:not(.is-home-screen) .hud-store-btn,
+body:not(.is-home-screen) .points-coin-svg {
+  display: none !important;
+}
+
+/* Home-only background: deep royal purple/indigo + glowing bottom gold waves */
+#setup-screen .setup-bg {
+  background:
+    radial-gradient(ellipse 68% 45% at 50% 18%, rgba(44, 24, 128, 0.36) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 45% at 88% 42%, rgba(92, 22, 138, 0.28) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 42% at 10% 70%, rgba(48, 16, 118, 0.32) 0%, transparent 72%),
+    linear-gradient(180deg, #10083b 0%, #1d0d5a 42%, #2c0f66 78%, #21094e 100%);
+}
+
+.home-gold-waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  width: 100%;
+  height: clamp(130px, 24vh, 230px);
+  display: block;
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+/* Home screen top bar: single row of 5 items with elevated centered QR tile */
+body.is-home-screen .top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  padding: 20px 10px 8px;
+  z-index: 1000;
+}
+
+body.is-home-screen #top-bar #game-timer-box,
+body.is-home-screen .points-coin-emoji,
+body.is-home-screen .qr-pill-text {
   display: none !important;
 }
 
 body.is-home-screen .points-hud {
-  padding: 8px 12px;
-  border-radius: 22px;
-  max-width: calc(100vw - 24px);
+  width: min(100%, 470px);
+  max-width: calc(100vw - 16px);
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(22, 16, 56, 0.95) 0%, rgba(12, 9, 34, 0.96) 100%);
+  border: 1.5px solid rgba(236, 188, 76, 0.78);
+  box-shadow:
+    0 0 18px rgba(240, 192, 64, 0.28),
+    0 10px 30px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 224, 130, 0.22);
+  overflow: visible;
 }
 
 body.is-home-screen .hud-scroll-inner {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
   justify-items: stretch;
-  gap: 7px 9px;
+  gap: 6px;
   overflow: visible;
-  white-space: nowrap;
+  white-space: normal;
 }
 
+/* Explicit left-to-right order: 200 pts | Sound On | QR | Stats | Shahi Khazana */
+body.is-home-screen .points-box {
+  order: 1;
+}
+
+body.is-home-screen #sound-toggle-btn {
+  order: 2;
+}
+
+body.is-home-screen #qr-open-btn {
+  order: 3;
+}
+
+body.is-home-screen #stats-open-btn {
+  order: 4;
+}
+
+body.is-home-screen #hud-store-btn {
+  order: 5;
+}
+
+/* Uniform vertical-stack tile styling with zero overlap */
 body.is-home-screen .hud-item.points-box,
-body.is-home-screen .points-hud .hud-btn {
-  width: 100%;
+body.is-home-screen .points-hud .hud-btn:not(.qr-open-btn) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 4px 3px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(232, 184, 72, 0.34);
+  color: #f4f1ff;
+  text-align: center;
+  line-height: 1.08;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: hidden;
 }
 
-@media (max-width: 600px) {
+body.is-home-screen .points-hud .hud-btn:not(.qr-open-btn):hover {
+  background: rgba(240, 192, 64, 0.16);
+  border-color: rgba(240, 192, 64, 0.78);
+  transform: none;
+  box-shadow: 0 0 10px rgba(240, 192, 64, 0.22);
+}
+
+body.is-home-screen .points-hud .hud-btn.muted {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.16);
+}
+
+/* Coin + non-overlapping "200 pts" readout */
+body.is-home-screen .points-hud-coin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+body.is-home-screen .points-coin-svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+body.is-home-screen .points-hud-text {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.05;
+  white-space: nowrap;
+  position: static;
+}
+
+body.is-home-screen .points-hud-value {
+  color: #f9d458;
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+body.is-home-screen .points-hud-label {
+  color: #eae6ff;
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+/* Sound On, Stats, Shahi Khazana icons + wrapped crisp labels */
+body.is-home-screen .sound-icon,
+body.is-home-screen .stats-open-icon {
+  font-size: 1.05rem;
+  line-height: 1.1;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+body.is-home-screen .hud-store-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+body.is-home-screen .hud-chest-svg {
+  display: block;
+  width: 22px;
+  height: 19px;
+}
+
+body.is-home-screen .sound-text,
+body.is-home-screen .stats-open-text,
+body.is-home-screen .hud-store-text {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.06;
+  color: #f4f1ff;
+  white-space: normal;
+  word-break: normal;
+  max-width: 100%;
+}
+
+/* Elevated centered QR square tile popped above and below the bar */
+body.is-home-screen .points-hud .hud-btn.qr-open-btn {
+  position: relative;
+  z-index: 2;
+  width: 72px;
+  height: 72px;
+  margin: -16px 2px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #1b1540 0%, #100c2b 100%);
+  border: 1.5px solid rgba(240, 192, 64, 0.85);
+  border-radius: 14px;
+  box-shadow:
+    0 0 18px rgba(240, 192, 64, 0.3),
+    0 8px 20px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 226, 138, 0.25);
+  flex-shrink: 0;
+}
+
+body.is-home-screen .points-hud .hud-btn.qr-open-btn:hover {
+  transform: translateY(-1px);
+  border-color: #ffd95a;
+  box-shadow:
+    0 0 22px rgba(240, 192, 64, 0.45),
+    0 10px 24px rgba(0, 0, 0, 0.72);
+}
+
+body.is-home-screen .points-hud .qr-pill-square {
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+/* Home screen hero spacing & visual lock */
+body.is-home-screen #setup-screen {
+  justify-content: flex-start;
+  align-items: center;
+  padding: 104px 16px 40px;
+}
+
+#setup-screen .setup-content {
+  margin: 0 auto;
+  padding: 0;
+  width: 100%;
+  max-width: 470px;
+  gap: 24px;
+}
+
+#setup-screen .logo-area {
+  gap: 10px;
+}
+
+#setup-screen .logo-icon {
+  filter: drop-shadow(0 0 24px rgba(255, 210, 64, 0.68));
+}
+
+#setup-screen .logo-title {
+  font-size: clamp(2.15rem, 10.5vw, 3.1rem);
+  letter-spacing: 0.04em;
+  color: #f8f7ff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+#setup-screen .logo-x {
+  color: #f5c63c;
+}
+
+#setup-screen .logo-tagline {
+  font-size: clamp(0.76rem, 3.3vw, 0.92rem);
+  color: #c8c1ec;
+  letter-spacing: 0.14em;
+  line-height: 1.45;
+  max-width: 360px;
+}
+
+/* Gold-bordered dark navy "HOW MANY PLAYERS?" card */
+#setup-screen .setup-card {
+  background: linear-gradient(180deg, rgba(19, 16, 46, 0.94) 0%, rgba(12, 10, 32, 0.96) 100%);
+  border: 1.5px solid rgba(226, 178, 72, 0.8);
+  border-radius: 26px;
+  padding: 24px 16px 22px;
+  box-shadow:
+    0 0 26px rgba(240, 192, 64, 0.08),
+    0 18px 46px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 226, 140, 0.16);
+}
+
+#setup-screen .setup-heading {
+  font-size: clamp(1.18rem, 5.2vw, 1.48rem);
+  color: #f8f7ff;
+  margin-bottom: 6px;
+  letter-spacing: 0.03em;
+}
+
+#setup-screen .setup-subheading {
+  font-size: clamp(0.74rem, 3.1vw, 0.84rem);
+  color: #b4aed8;
+  margin-bottom: 20px;
+}
+
+/* Always 3 side-by-side player cards on home screen */
+#setup-screen .player-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+#setup-screen .player-btn {
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  padding: 18px 6px 15px;
+  gap: 6px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(30, 26, 66, 0.9) 0%, rgba(19, 16, 46, 0.95) 100%);
+  border: 1.5px solid rgba(220, 174, 70, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  justify-content: flex-start;
+}
+
+#setup-screen .player-btn:hover {
+  border-color: #f8cf52;
+  background: rgba(42, 36, 86, 0.96);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(240, 192, 64, 0.25);
+}
+
+#setup-screen .player-btn.selected {
+  border-color: #ffd95a;
+  background: rgba(240, 192, 64, 0.14);
+  box-shadow: 0 0 0 2px rgba(255, 217, 90, 0.3), 0 10px 24px rgba(0, 0, 0, 0.45);
+  transform: translateY(-3px);
+}
+
+#setup-screen .featured-badge {
+  display: none;
+}
+
+#setup-screen .player-btn-icon {
+  margin-bottom: 2px;
+}
+
+#setup-screen .seat-diagram {
+  width: 46px;
+  height: 46px;
+}
+
+#setup-screen .dot {
+  width: 11px;
+  height: 11px;
+}
+
+#setup-screen .player-btn-count {
+  font-size: clamp(2.2rem, 9.5vw, 2.75rem);
+  color: #f6c93b;
+  margin-top: 2px;
+  text-shadow: 0 2px 12px rgba(245, 198, 60, 0.28);
+}
+
+#setup-screen .player-btn-label {
+  font-size: clamp(0.68rem, 2.8vw, 0.78rem);
+  font-weight: 700;
+  color: #f4f1ff;
+  letter-spacing: 0.08em;
+}
+
+#setup-screen .player-btn-detail {
+  font-size: clamp(0.56rem, 2.25vw, 0.65rem);
+  line-height: 1.28;
+  color: #b7b0da;
+  text-align: center;
+  margin-top: 1px;
+  overflow-wrap: break-word;
+}
+
+/* Full-width bright gold CTA button */
+#setup-screen .start-btn {
+  padding: 15px 20px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffdd46 0%, #f4b117 100%);
+  color: #130e26;
+  font-size: clamp(0.95rem, 4vw, 1.05rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  opacity: 0.94;
+  box-shadow:
+    0 6px 22px rgba(245, 184, 32, 0.36),
+    inset 0 1px 0 rgba(255, 248, 200, 0.65);
+}
+
+#setup-screen .start-btn:not(:disabled) {
+  opacity: 1;
+  box-shadow:
+    0 8px 28px rgba(245, 184, 32, 0.5),
+    inset 0 1px 0 rgba(255, 248, 200, 0.8);
+}
+
+/* Hide duplicate bottom Shahi Khazana button and extra clutter on home screen */
+#setup-screen .setup-legend,
+#setup-screen #store-open-btn,
+#setup-screen .creator-credit {
+  display: none;
+}
+
+@media (max-width: 400px) {
+  body.is-home-screen .top-bar {
+    padding: 18px 8px 6px;
+  }
+
   body.is-home-screen .points-hud {
-    padding: 7px 10px;
-    border-radius: 20px;
-    max-width: calc(100vw - 24px);
+    max-width: calc(100vw - 16px);
+    padding: 5px 6px;
   }
 
   body.is-home-screen .hud-scroll-inner {
-    gap: 6px 8px;
-    overflow: visible;
-  }
-
-  body.is-home-screen .hud-item.points-box {
-    padding: 4px 10px;
     gap: 4px;
-    font-size: 0.78rem;
   }
 
-  body.is-home-screen .points-hud-coin {
-    font-size: 0.96rem;
+  body.is-home-screen .hud-item.points-box,
+  body.is-home-screen .points-hud .hud-btn:not(.qr-open-btn) {
+    height: 46px;
+    padding: 3px 2px;
+    border-radius: 12px;
   }
 
-  body.is-home-screen .points-hud-label {
-    font-size: 0.70rem;
-  }
-
-  body.is-home-screen .points-hud .hud-btn {
-    padding: 4px 10px;
-    gap: 5px;
-    font-size: 0.74rem;
+  body.is-home-screen .points-hud .hud-btn.qr-open-btn {
+    width: 64px;
+    height: 64px;
+    margin: -14px 1px;
+    padding: 5px;
+    border-radius: 12px;
   }
 
   body.is-home-screen .points-hud .qr-pill-square {
-    width: 15px;
-    height: 15px;
-    padding: 1.5px;
+    padding: 4px;
+    border-radius: 7px;
+  }
+
+  body.is-home-screen .points-hud-value {
+    font-size: 0.62rem;
+  }
+
+  body.is-home-screen .points-hud-label {
+    font-size: 0.58rem;
+  }
+
+  body.is-home-screen .sound-text,
+  body.is-home-screen .stats-open-text,
+  body.is-home-screen .hud-store-text {
+    font-size: 0.55rem;
+  }
+
+  body.is-home-screen #setup-screen {
+    padding: 96px 12px 36px;
+  }
+
+  #setup-screen .setup-card {
+    padding: 20px 12px 18px;
+    border-radius: 22px;
+  }
+
+  #setup-screen .player-options {
+    gap: 7px;
+  }
+
+  #setup-screen .player-btn {
+    padding: 14px 4px 12px;
+    border-radius: 15px;
+  }
+
+  #setup-screen .seat-diagram {
+    width: 40px;
+    height: 40px;
+  }
+
+  #setup-screen .dot {
+    width: 10px;
+    height: 10px;
   }
 }
