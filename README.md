@@ -43,21 +43,32 @@
 
 ```text
 Multiplayer_Chess/
-├── css/
-│   └── styles.css             # Core game styling, store themes & responsive UI
-├── icons/
-│   ├── icon-192x192.png       # PWA app icon (192x192)
-│   └── icon-512x512.png       # PWA app icon (512x512)
-├── js/
-│   └── script.js              # Core application logic, AI & Web Audio synthesizer
-├── apple-touch-icon.png       # iOS home screen icon (180x180)
-├── favicon.ico                # Multi-size browser favicon
-├── icon.png                   # Fallback app icon
-├── index.html                 # Game viewport markup & UI modals
-├── manifest.json              # Web App Manifest for PWA support
-├── README.md                  # Project documentation
-└── sw.js                      # Service Worker for offline play & asset caching
+├── frontend/
+│   ├── css/
+│   │   └── styles.css         # Core game styling, store themes & responsive UI
+│   ├── icons/
+│   │   ├── icon-192x192.png   # PWA app icon (192x192)
+│   │   └── icon-512x512.png   # PWA app icon (512x512)
+│   ├── js/
+│   │   ├── qrcode.min.js      # Offline QR generator library
+│   │   └── script.js          # Core application logic, AI & Web Audio synthesizer
+│   ├── apple-touch-icon.png   # iOS home screen icon (180x180)
+│   ├── favicon.ico            # Multi-size browser favicon
+│   ├── icon.png               # Fallback app icon
+│   ├── index.html             # Game viewport markup & UI modals
+│   ├── manifest.json          # Web App Manifest for PWA support
+│   └── sw.js                  # Service Worker for offline play & asset caching
+├── backend/
+│   └── README.md              # Reserved for future backend/API code
+├── .gitignore                 # Git ignore rules
+└── README.md                  # Project documentation
 ```
+
+## 🚀 Deployment Note
+
+- For static hosting (e.g., Render), set the **Publish Directory** to `frontend`.
+- To preview locally, serve the `frontend/` directory as the web root (for example: `python -m http.server 8000 -d frontend`).
+
 ---
 
 ## 👤 Author
