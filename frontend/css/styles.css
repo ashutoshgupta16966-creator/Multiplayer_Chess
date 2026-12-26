@@ -4275,7 +4275,8 @@ body.is-home-screen .points-hud .qr-pill-square {
 body.is-home-screen #setup-screen {
   justify-content: flex-start;
   align-items: center;
-  padding: 104px 16px 40px;
+  padding: 104px 16px 118px;
+  padding-bottom: clamp(104px, 13.5dvh, 136px);
 }
 
 #setup-screen .setup-content {
@@ -4284,6 +4285,9 @@ body.is-home-screen #setup-screen {
   width: 100%;
   max-width: 470px;
   gap: 24px;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 #setup-screen .logo-area {
@@ -4318,7 +4322,10 @@ body.is-home-screen #setup-screen {
   background: linear-gradient(180deg, rgba(19, 16, 46, 0.94) 0%, rgba(12, 10, 32, 0.96) 100%);
   border: 1.5px solid rgba(226, 178, 72, 0.8);
   border-radius: 26px;
-  padding: 24px 16px 22px;
+  padding: 28px 16px 26px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
   box-shadow:
     0 0 26px rgba(240, 192, 64, 0.08),
     0 18px 46px rgba(0, 0, 0, 0.62),
@@ -4328,14 +4335,14 @@ body.is-home-screen #setup-screen {
 #setup-screen .setup-heading {
   font-size: clamp(1.18rem, 5.2vw, 1.48rem);
   color: #f8f7ff;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   letter-spacing: 0.03em;
 }
 
 #setup-screen .setup-subheading {
   font-size: clamp(0.74rem, 3.1vw, 0.84rem);
   color: #b4aed8;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 /* Always 3 side-by-side player cards on home screen */
@@ -4343,21 +4350,25 @@ body.is-home-screen #setup-screen {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   width: 100%;
+  flex: 1 0 auto;
+  align-items: stretch;
 }
 
 #setup-screen .player-btn {
   min-width: 0;
   max-width: none;
   width: 100%;
-  padding: 18px 6px 15px;
-  gap: 6px;
+  height: 100%;
+  min-height: 180px;
+  padding: 22px 6px 20px;
+  gap: 10px;
   border-radius: 18px;
   background: linear-gradient(180deg, rgba(30, 26, 66, 0.9) 0%, rgba(19, 16, 46, 0.95) 100%);
   border: 1.5px solid rgba(220, 174, 70, 0.72);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  justify-content: flex-start;
+  justify-content: center;
 }
 
 #setup-screen .player-btn:hover {
@@ -4417,6 +4428,8 @@ body.is-home-screen #setup-screen {
 
 /* Full-width bright gold CTA button */
 #setup-screen .start-btn {
+  margin-top: auto;
+  flex-shrink: 0;
   padding: 15px 20px;
   border-radius: 16px;
   background: linear-gradient(180deg, #ffdd46 0%, #f4b117 100%);
@@ -4493,20 +4506,23 @@ body.is-home-screen #setup-screen {
   }
 
   body.is-home-screen #setup-screen {
-    padding: 96px 12px 36px;
+    padding: 96px 12px 108px;
+    padding-bottom: clamp(102px, 13.5dvh, 130px);
   }
 
   #setup-screen .setup-card {
-    padding: 20px 12px 18px;
+    padding: 24px 12px 22px;
     border-radius: 22px;
   }
 
   #setup-screen .player-options {
     gap: 7px;
+    margin-bottom: 20px;
   }
 
   #setup-screen .player-btn {
-    padding: 14px 4px 12px;
+    padding: 18px 4px 16px;
+    gap: 8px;
     border-radius: 15px;
   }
 
