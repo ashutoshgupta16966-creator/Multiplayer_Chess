@@ -50,11 +50,21 @@
   --cell-size: clamp(24px, min(calc((100vw - 500px) / 14), calc((100dvh - 120px) / 14)), 64px);
   --board-gap: 1px;
 
-  /* Misc */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  /* Spacing grid — strict 4px / 8px system */
+:root {
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-xxl: 20px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-7: 28px;
+  --spacing-8: 32px;
   --shadow-card: 0 8px 40px rgba(0, 0, 0, 0.55);
   --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -219,6 +229,13 @@ body.gameplay-active .bg-orb,
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .bg-orb {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
 .setup-content {
   position: relative;
   z-index: 1;
@@ -256,6 +273,13 @@ body.gameplay-active .bg-orb,
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .logo-icon {
+    animation: none !important;
+    filter: drop-shadow(0 0 14px rgba(240, 192, 64, 0.4)) !important;
+  }
+}
+
 .logo-title {
   font-family: 'Cinzel', serif;
   font-size: clamp(2.6rem, 6vw, 4rem);
@@ -263,6 +287,7 @@ body.gameplay-active .bg-orb,
   letter-spacing: 0.05em;
   color: var(--text-primary);
   line-height: 1;
+  text-wrap: balance;
 }
 
 .logo-x {
@@ -282,7 +307,7 @@ body.gameplay-active .bg-orb,
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 40px 44px;
+  padding: var(--spacing-7) var(--spacing-8);
   box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   width: 100%;
   backdrop-filter: blur(12px);
@@ -295,6 +320,7 @@ body.gameplay-active .bg-orb,
   text-align: center;
   color: var(--text-primary);
   margin-bottom: 6px;
+  text-wrap: balance;
 }
 
 .setup-subheading {
@@ -302,6 +328,7 @@ body.gameplay-active .bg-orb,
   color: var(--text-secondary);
   text-align: center;
   margin-bottom: 32px;
+  text-wrap: balance;
 }
 
 /* Player buttons */
@@ -318,8 +345,8 @@ body.gameplay-active .bg-orb,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 22px 24px 18px;
+  gap: var(--spacing-2);
+  padding: var(--spacing-5) var(--spacing-4) var(--spacing-4);
   min-width: 160px;
   background: var(--bg-surface);
   border: 2px solid var(--border);
@@ -567,6 +594,7 @@ body.gameplay-active .bg-orb,
   font-size: 1rem;
   font-weight: 700;
   color: var(--text-primary);
+  text-wrap: balance;
 }
 
 .mode-btn-desc {
@@ -598,6 +626,7 @@ body.gameplay-active .bg-orb,
   margin-bottom: 14px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .difficulty-options {
@@ -693,17 +722,17 @@ body.gameplay-active .bg-orb,
   font-weight: 600;
   letter-spacing: 0.1em;
   line-height: 1.6;
-  background: linear-gradient(90deg,
-      #9a6608 0%, #d4891a 15%, #f0c040 30%,
-      #fff8b0 50%,
-      #f0c040 70%, #d4891a 85%, #9a6608 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: creditShimmer 4s linear infinite;
   pointer-events: none;
   user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creator-credit {
+    background: #7a5a08;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 .credit-initial {
@@ -1050,36 +1079,7 @@ body.gameplay-active .bg-orb,
   background-size: cover, cover, cover, cover, 62px 62px;
 }
 
-/* Faint oversized king symbol — purely decorative */
-.board-area::before {
-  content: '♚';
-  position: absolute;
-  font-size: clamp(140px, 22vw, 320px);
-  line-height: 1;
-  color: rgba(240, 192, 64, 0.035);
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 0;
-  user-select: none;
-}
 
-/* Bottom-center decorative row of faint piece symbols */
-.board-area::after {
-  content: '♜  ♞  ♝  ♛  ♚  ♝  ♞  ♜';
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: clamp(14px, 1.6vw, 22px);
-  color: rgba(240, 192, 64, 0.07);
-  white-space: nowrap;
-  letter-spacing: 0.2em;
-  pointer-events: none;
-  z-index: 0;
-  user-select: none;
-}
 
 /* SVG overlay for NS4 shapes — positioned over .board-area, above board cells */
 .board-shape-overlay {
@@ -1107,7 +1107,7 @@ body.gameplay-active .bg-orb,
     0 12px 48px rgba(0, 0, 0, 0.75),
     0 0 80px rgba(240, 192, 64, 0.14),
     inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-  background: linear-gradient(145deg, #2a1f0a, #1e1505);
+  background: var(--bg-card);
   padding: var(--board-gap);
   outline: none;
   max-width: 100%;
@@ -1147,52 +1147,7 @@ body.gameplay-active .bg-orb,
   overflow: hidden;
 }
 
-/* Rotating conic-gradient sweep — makes all 4 corner groups feel alive */
-.cell.invalid::after {
-  content: '';
-  position: absolute;
-  inset: -300%;
-  background: conic-gradient(from 0deg at 50% 50%,
-      rgba(88, 48, 190, 0.24),
-      rgba(240, 192, 64, 0.09),
-      rgba(12, 6, 50, 0.30),
-      rgba(88, 48, 190, 0.15),
-      rgba(240, 192, 64, 0.05),
-      rgba(88, 48, 190, 0.24));
-  animation: cornerSpin 24s linear infinite;
-  pointer-events: none;
-  will-change: transform;
-}
 
-/* Breathing pulse overlay on top of the spin */
-.cell.invalid::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center,
-      rgba(240, 192, 64, 0.07) 0%,
-      rgba(88, 48, 190, 0.05) 50%,
-      transparent 80%);
-  animation: cornerBreath 3.5s ease-in-out infinite alternate;
-  pointer-events: none;
-  z-index: 1;
-}
-
-@keyframes cornerSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes cornerBreath {
-  from {
-    opacity: 0.35;
-  }
-
-  to {
-    opacity: 1.1;
-  }
-}
 
 /* Arm zones — subtle tint to mark player territory */
 .cell.zone-top {
@@ -2162,6 +2117,7 @@ body.show-hud .points-hud {
 
 .points-hud-value {
   color: var(--gold-400);
+  font-variant-numbers: tabular-nums;
 }
 
 .points-hud-label {
