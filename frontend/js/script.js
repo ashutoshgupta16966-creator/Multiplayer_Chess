@@ -1060,27 +1060,44 @@ function getCheckActorPossessive(playerId, capitalize) {
   return (def ? def.name : 'Player') + "'s";
 }
 
-function hasAnyLegalMove(playerId) {
+/**
+ * Computes ALL strictly legal moves for a player (king escape, block, or capture).
+ */
+function getAllLegalMovesForPlayer(playerId) {
+  var moves = [];
   for (var r = 0; r < BOARD_SIZE; r++) {
     for (var c = 0; c < BOARD_SIZE; c++) {
       var p = boardState[r][c];
-      if (p && p.player === playerId && getLegalMoves(r, c).length > 0) {
-        return true;
+      if (p && p.player === playerId) {
+        var pieceMoves = getLegalMoves(r, c);
+        for (var i = 0; i < pieceMoves.length; i++) {
+          moves.push({
+            fromRow: r,
+            fromCol: c,
+            toRow: pieceMoves[i].row,
+            toCol: pieceMoves[i].col,
+            isCapture: pieceMoves[i].isCapture
+          });
+        }
       }
     }
   }
-  return false;
+  return moves;
+}
+
+function hasAnyLegalMove(playerId) {
+  return getAllLegalMovesForPlayer(playerId).length > 0;
 }
 
 /**
- * Checks all non-eliminated opponents (in turn order starting after fromIndex)
- * for immediate checkmate (in check AND zero legal moves remaining).
- * Returns:
- *   'stop'       -> game ended or blocking checkmate alert modal was opened
- *   'eliminated' -> an opponent was eliminated without blocking
- *   'none'       -> no opponent is currently in checkmate
+ * Evaluates check/checkmate immediately after a move in strict A → B → C → D order:
+ *   Step A: Check if the opponent's King is currently in check.
+ *   Step B: Calculate ALL legal moves for that player.
+ *   Step C: If in check AND legalMoves.length === 0 → CHECKMATE immediately (no toast, no waiting).
+ *   Step D: If in check AND legalMoves.length > 0 → keep active; only legalMoves allowed.
+ * Checks next player first, then any other non-eliminated opponents (for 3P/4P).
  */
-function checkImmediateCheckmates(fromIndex) {
+function evaluatePostMoveCheckState(fromIndex) {
   if (isGameOver || !gameActivePlayers.length) return 'stop';
   var n = gameActivePlayers.length;
   var startIdx = (typeof fromIndex === 'number' && fromIndex >= 0) ? fromIndex : currentPlayerIndex;
@@ -1090,14 +1107,35 @@ function checkImmediateCheckmates(fromIndex) {
     var opp = gameActivePlayers[idx];
     if (!opp || eliminatedSet.has(opp.id)) continue;
 
-    if (isKingInCheck(opp.id, boardState) && !hasAnyLegalMove(opp.id)) {
+    // Step A: Is this opponent's King in check?
+    var inCheck = isKingInCheck(opp.id, boardState);
+    if (!inCheck) continue;
+
+    // Step B: Calculate ALL possible legal moves for this player
+    var legalMoves = getAllLegalMovesForPlayer(opp.id);
+
+    // Step C: Zero legal moves left while in check -> CHECKMATE immediately!
+    if (legalMoves.length === 0) {
       hideIllegalMoveToast();
+      clearHighlights();
+      selectedCell = null;
+      validMoves = [];
       var continueNow = eliminatePlayer(opp.id, 'Checkmate');
       if (isGameOver || !continueNow) return 'stop';
       return 'eliminated';
     }
+    // Step D: legalMoves.length > 0 -> player can still save the King; game stays active
   }
   return 'none';
+}
+
+function checkImmediateCheckmates(fromIndex) {
+  return evaluatePostMoveCheckState(fromIndex);
+}
+
+function getWrongTurnMessage(activePlayer) {
+  var name = activePlayer ? activePlayer.name : 'another player';
+  return "It is " + name + "'s turn right now!";
 }
 
 function getBlockedInCheckMessage(playerId) {
@@ -1543,8 +1581,8 @@ function advanceTurn() {
   selectedCell = null;
   validMoves = [];
 
-  // Immediately detect checkmate on ANY opponent BEFORE auto-resolve or advancing turn
-  var cmResult = checkImmediateCheckmates(currentPlayerIndex);
+  // Step A -> B -> C -> D: immediately evaluate checkmate after the move completes
+  var cmResult = evaluatePostMoveCheckState(currentPlayerIndex);
   if (cmResult === 'stop') return;
   if (cmResult === 'eliminated') {
     advanceTurn();
@@ -1829,12 +1867,24 @@ function undoLastMove() {
 function handleCellClick(row, col) {
   if (isGameOver) return;
   var cp = currentPlayer();
-  if (!cp || aiPlayerIds.has(cp.id)) return;
+  if (!cp) return;
   var piece = boardState[row][col];
-  var inCheck = isKingInCheck(cp.id, boardState);
 
-  // If current player is actually in checkmate (zero legal moves left), trigger Checkmate immediately — NO toast
-  if (inCheck && !hasAnyLegalMove(cp.id)) {
+  // Wrong turn check during AI turn (Friends mode has no AI players)
+  if (aiPlayerIds.has(cp.id)) {
+    if (piece && piece.player !== cp.id) {
+      shakeIllegalCell(row, col);
+      showIllegalMoveToast(getWrongTurnMessage(cp));
+    }
+    return;
+  }
+
+  // Step A & B for active player right before handling interaction
+  var inCheck = isKingInCheck(cp.id, boardState);
+  var allLegalMoves = inCheck ? getAllLegalMovesForPlayer(cp.id) : null;
+
+  // Step C: If in check AND zero legal moves left -> CHECKMATE immediately (NO toast)
+  if (inCheck && allLegalMoves.length === 0) {
     clearHighlights();
     selectedCell = null;
     validMoves = [];
@@ -1848,7 +1898,7 @@ function handleCellClick(row, col) {
   if (piece && piece.player === cp.id) {
     var legalMoves = getLegalMoves(row, col);
 
-    // Block selecting pieces that cannot legally move while King is in check
+    // Step D: King is in check WITH legal moves available, but this piece has none
     if (inCheck && legalMoves.length === 0) {
       clearHighlights();
       selectedCell = null;
@@ -1885,14 +1935,16 @@ function handleCellClick(row, col) {
     return;
   }
 
-  // Case 2: a piece is selected — try to move to this cell
+  // Case 2: a piece is already selected — try to move / capture
   if (selectedCell) {
     var dest = validMoves.find(function (m) { return m.row === row && m.col === col; });
     if (dest) {
       startGameTimer();
       executeMove(selectedCell.row, selectedCell.col, row, col);
-    } else if (isPseudoLegalMove(selectedCell.row, selectedCell.col, row, col)) {
-      // Strictly block any move that leaves the King in check and notify briefly
+      return;
+    }
+    if (isPseudoLegalMove(selectedCell.row, selectedCell.col, row, col)) {
+      // Strictly block any move that leaves the King in check and show 3-second toast
       shakeIllegalCell(selectedCell.row, selectedCell.col);
       updateCheckHighlight();
       if (inCheck) {
@@ -1900,13 +1952,30 @@ function handleCellClick(row, col) {
       } else {
         showIllegalMoveToast('Illegal move — that leaves ' + getCheckActorPossessive(cp.id, false) + ' King in check!');
       }
-    } else {
-      // Clicked invalid square — deselect
+      return;
+    }
+    // Clicked another player's piece that isn't a legal capture -> wrong turn notice
+    if (piece && piece.player !== cp.id) {
       clearHighlights();
       selectedCell = null;
       validMoves = [];
       updateCheckHighlight();
+      shakeIllegalCell(row, col);
+      showIllegalMoveToast(getWrongTurnMessage(cp));
+      return;
     }
+    // Clicked empty invalid square — deselect
+    clearHighlights();
+    selectedCell = null;
+    validMoves = [];
+    updateCheckHighlight();
+    return;
+  }
+
+  // Case 3: nothing selected and player clicks a piece belonging to another team -> Wrong Turn Toast
+  if (piece && piece.player !== cp.id) {
+    shakeIllegalCell(row, col);
+    showIllegalMoveToast(getWrongTurnMessage(cp));
   }
 }
 
