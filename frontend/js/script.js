@@ -1060,6 +1060,46 @@ function getCheckActorPossessive(playerId, capitalize) {
   return (def ? def.name : 'Player') + "'s";
 }
 
+function hasAnyLegalMove(playerId) {
+  for (var r = 0; r < BOARD_SIZE; r++) {
+    for (var c = 0; c < BOARD_SIZE; c++) {
+      var p = boardState[r][c];
+      if (p && p.player === playerId && getLegalMoves(r, c).length > 0) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Checks all non-eliminated opponents (in turn order starting after fromIndex)
+ * for immediate checkmate (in check AND zero legal moves remaining).
+ * Returns:
+ *   'stop'       -> game ended or blocking checkmate alert modal was opened
+ *   'eliminated' -> an opponent was eliminated without blocking
+ *   'none'       -> no opponent is currently in checkmate
+ */
+function checkImmediateCheckmates(fromIndex) {
+  if (isGameOver || !gameActivePlayers.length) return 'stop';
+  var n = gameActivePlayers.length;
+  var startIdx = (typeof fromIndex === 'number' && fromIndex >= 0) ? fromIndex : currentPlayerIndex;
+
+  for (var step = 1; step <= n; step++) {
+    var idx = (startIdx + step) % n;
+    var opp = gameActivePlayers[idx];
+    if (!opp || eliminatedSet.has(opp.id)) continue;
+
+    if (isKingInCheck(opp.id, boardState) && !hasAnyLegalMove(opp.id)) {
+      hideIllegalMoveToast();
+      var continueNow = eliminatePlayer(opp.id, 'Checkmate');
+      if (isGameOver || !continueNow) return 'stop';
+      return 'eliminated';
+    }
+  }
+  return 'none';
+}
+
 function getBlockedInCheckMessage(playerId) {
   return getCheckActorPossessive(playerId, true) + ' King is in check! This piece cannot move.';
 }
@@ -1078,7 +1118,7 @@ function showIllegalMoveToast(message) {
     toast.classList.remove('active');
     toast.setAttribute('aria-hidden', 'true');
     illegalToastTimeout = null;
-  }, 1000);
+  }, 3000);
 }
 
 function hideIllegalMoveToast() {
@@ -1503,6 +1543,14 @@ function advanceTurn() {
   selectedCell = null;
   validMoves = [];
 
+  // Immediately detect checkmate on ANY opponent BEFORE auto-resolve or advancing turn
+  var cmResult = checkImmediateCheckmates(currentPlayerIndex);
+  if (cmResult === 'stop') return;
+  if (cmResult === 'eliminated') {
+    advanceTurn();
+    return;
+  }
+
   // Check safety net: if no pawn moves or captures in 20 half-moves, auto-resolve game
   if (movesWithoutProgress >= 20) {
     autoResolveGame();
@@ -1518,26 +1566,13 @@ function advanceTurn() {
 
   var cp = currentPlayer();
 
-  // Check if current player has any legal moves
-  var hasMoves = false;
-  for (var r = 0; r < BOARD_SIZE; r++) {
-    for (var c = 0; c < BOARD_SIZE; c++) {
-      var p = boardState[r][c];
-      if (p && p.player === cp.id) {
-        if (getLegalMoves(r, c).length > 0) {
-          hasMoves = true;
-          break;
-        }
-      }
-    }
-    if (hasMoves) break;
-  }
-
-  if (!hasMoves) {
+  // Check if current player has any legal moves (handles Checkmate & Stalemate)
+  if (!hasAnyLegalMove(cp.id)) {
     var inCheck = isKingInCheck(cp.id, boardState);
     var reason = inCheck ? "Checkmate" : "Stalemate";
+    if (inCheck) hideIllegalMoveToast();
     var continueNow = eliminatePlayer(cp.id, reason);
-    if (continueNow) advanceTurn(); // Skip their turn (modal will call it if continueNow is false)
+    if (continueNow && !isGameOver) advanceTurn(); // Skip their turn (modal will call it if continueNow is false)
     return;
   }
 
@@ -1608,8 +1643,18 @@ function executeMove(fromRow, fromCol, toRow, toCol) {
   var legal = getLegalMoves(fromRow, fromCol);
   var isLegalMove = legal.some(function (m) { return m.row === toRow && m.col === toCol; });
   if (!isLegalMove) {
+    var inCheckNow = isKingInCheck(piece.player, boardState);
+    // If King is in checkmate (zero legal moves remaining), end/eliminate immediately — do NOT show toast
+    if (inCheckNow && !hasAnyLegalMove(piece.player)) {
+      clearHighlights();
+      selectedCell = null;
+      validMoves = [];
+      hideIllegalMoveToast();
+      var cmCont = eliminatePlayer(piece.player, 'Checkmate');
+      if (cmCont && !isGameOver) advanceTurn();
+      return;
+    }
     if (!aiPlayerIds.has(piece.player)) {
-      var inCheckNow = isKingInCheck(piece.player, boardState);
       if (inCheckNow) {
         showIllegalMoveToast(getBlockedInCheckMessage(piece.player));
       } else if (isPseudoLegalMove(fromRow, fromCol, toRow, toCol)) {
@@ -1787,6 +1832,17 @@ function handleCellClick(row, col) {
   if (!cp || aiPlayerIds.has(cp.id)) return;
   var piece = boardState[row][col];
   var inCheck = isKingInCheck(cp.id, boardState);
+
+  // If current player is actually in checkmate (zero legal moves left), trigger Checkmate immediately — NO toast
+  if (inCheck && !hasAnyLegalMove(cp.id)) {
+    clearHighlights();
+    selectedCell = null;
+    validMoves = [];
+    hideIllegalMoveToast();
+    var cmCont = eliminatePlayer(cp.id, 'Checkmate');
+    if (cmCont && !isGameOver) advanceTurn();
+    return;
+  }
 
   // Case 1: clicking own piece — (re-)select it
   if (piece && piece.player === cp.id) {
