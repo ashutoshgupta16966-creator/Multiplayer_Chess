@@ -247,6 +247,9 @@ var boardClickHandlerRef = null;
 var gameActivePlayers = [];
 var currentPlayerIndex = 0;
 var eliminatedSet = new Set();
+var eliminationOrder = [];
+var isGameOver = false;
+var illegalToastTimeout = null;
 var aiPlayerIds = new Set();
 var moveHistory = [];
 var captureLog = [];  // Chronological log of each capture: { byName, byColor, ofName, ofColor, type, symbol }
@@ -1049,8 +1052,91 @@ function currentPlayer() {
  * Returns true  → caller should immediately advance the turn.
  * Returns false → turn will be advanced later (e.g. after alert dismissed).
  */
+function getCheckActorPossessive(playerId, capitalize) {
+  if (selectedMode === 'computer' && playerId === 'red') {
+    return capitalize ? 'Your' : 'your';
+  }
+  var def = PLAYER_DEFS[playerId];
+  return (def ? def.name : 'Player') + "'s";
+}
+
+function getBlockedInCheckMessage(playerId) {
+  return getCheckActorPossessive(playerId, true) + ' King is in check! This piece cannot move.';
+}
+
+function showIllegalMoveToast(message) {
+  var toast = document.getElementById('illegal-move-toast');
+  var textEl = document.getElementById('illegal-move-toast-text');
+  if (!toast || !textEl) return;
+
+  textEl.textContent = message;
+  toast.classList.add('active');
+  toast.setAttribute('aria-hidden', 'false');
+
+  if (illegalToastTimeout) clearTimeout(illegalToastTimeout);
+  illegalToastTimeout = setTimeout(function () {
+    toast.classList.remove('active');
+    toast.setAttribute('aria-hidden', 'true');
+    illegalToastTimeout = null;
+  }, 1000);
+}
+
+function hideIllegalMoveToast() {
+  if (illegalToastTimeout) {
+    clearTimeout(illegalToastTimeout);
+    illegalToastTimeout = null;
+  }
+  var toast = document.getElementById('illegal-move-toast');
+  if (toast) {
+    toast.classList.remove('active');
+    toast.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function shakeIllegalCell(row, col) {
+  var cell = getCellEl(row, col);
+  if (!cell) return;
+  cell.classList.remove('illegal-shake');
+  void cell.offsetWidth; // restart animation cleanly
+  cell.classList.add('illegal-shake');
+  setTimeout(function () {
+    cell.classList.remove('illegal-shake');
+  }, 350);
+}
+
+function updateCheckHighlight() {
+  document.querySelectorAll('.cell.in-check').forEach(function (el) {
+    el.classList.remove('in-check');
+  });
+  if (isGameOver || !gameActivePlayers.length) return;
+  var cp = currentPlayer();
+  if (!cp || eliminatedSet.has(cp.id)) return;
+  if (!isKingInCheck(cp.id, boardState)) return;
+
+  for (var r = 0; r < BOARD_SIZE; r++) {
+    for (var c = 0; c < BOARD_SIZE; c++) {
+      var p = boardState[r][c];
+      if (p && p.player === cp.id && p.type === 'king') {
+        var kingCell = getCellEl(r, c);
+        if (kingCell) kingCell.classList.add('in-check');
+        return;
+      }
+    }
+  }
+}
+
+function isPseudoLegalMove(fromRow, fromCol, toRow, toCol) {
+  var pseudo = getPseudoLegalMoves(fromRow, fromCol, boardState);
+  for (var i = 0; i < pseudo.length; i++) {
+    if (pseudo[i].row === toRow && pseudo[i].col === toCol) return true;
+  }
+  return false;
+}
+
 function eliminatePlayer(playerId, reason) {
+  if (eliminatedSet.has(playerId)) return false;
   eliminatedSet.add(playerId);
+  eliminationOrder.push({ playerId: playerId, reason: reason || 'Eliminated' });
 
   // Remove all pieces
   for (var r = 0; r < BOARD_SIZE; r++) {
@@ -1071,7 +1157,7 @@ function eliminatePlayer(playerId, reason) {
       if (!eliminatedSet.has(gameActivePlayers[i].id)) winnerId = gameActivePlayers[i].id;
     }
     triggerGameOver(winnerId, false);
-    return true; // game is over — no further advanceTurn needed
+    return false; // game is over — no further advanceTurn needed
   }
 
   // Mid-game elimination notification
@@ -1412,6 +1498,7 @@ function showCheckmateAlert(player, onDismiss) {
  * Advance to next non-eliminated player, update UI.
  */
 function advanceTurn() {
+  if (isGameOver) return;
   clearHighlights();
   selectedCell = null;
   validMoves = [];
@@ -1459,6 +1546,7 @@ function advanceTurn() {
     if (typeof SoundManager !== 'undefined') SoundManager.playCheck();
   }
 
+  updateCheckHighlight();
   updateTurnIndicator(cp);
   renderPlayersList(gameActivePlayers, cp.id, eliminatedSet);
 
@@ -1508,11 +1596,33 @@ function syncBoardDOM() {
  */
 
 function executeMove(fromRow, fromCol, toRow, toCol) {
-  /* Start the game timer on the very first move */
-  startGameTimer();
+  if (isGameOver) return;
 
   var piece = boardState[fromRow][fromCol];
   if (!piece) return;
+
+  var cp = currentPlayer();
+  if (!cp || piece.player !== cp.id) return;
+
+  // Strict check validation (defense-in-depth for all modes)
+  var legal = getLegalMoves(fromRow, fromCol);
+  var isLegalMove = legal.some(function (m) { return m.row === toRow && m.col === toCol; });
+  if (!isLegalMove) {
+    if (!aiPlayerIds.has(piece.player)) {
+      var inCheckNow = isKingInCheck(piece.player, boardState);
+      if (inCheckNow) {
+        showIllegalMoveToast(getBlockedInCheckMessage(piece.player));
+      } else if (isPseudoLegalMove(fromRow, fromCol, toRow, toCol)) {
+        showIllegalMoveToast('Illegal move — that leaves ' + getCheckActorPossessive(piece.player, false) + ' King in check!');
+      }
+      shakeIllegalCell(fromRow, fromCol);
+      updateCheckHighlight();
+    }
+    return;
+  }
+
+  /* Start the game timer on the very first move */
+  startGameTimer();
 
   var logEl = document.getElementById('move-log');
   var capturedPiece = boardState[toRow][toCol];
@@ -1521,6 +1631,7 @@ function executeMove(fromRow, fromCol, toRow, toCol) {
   moveHistory.push({
     boardState: cloneBoardState(boardState),
     eliminatedSet: new Set(eliminatedSet),
+    eliminationOrder: eliminationOrder.slice(),
     currentPlayerIndex: currentPlayerIndex,
     logCount: logEl.querySelectorAll('.log-entry').length,
     movesWithoutProgress: movesWithoutProgress
@@ -1570,6 +1681,9 @@ function executeMove(fromRow, fromCol, toRow, toCol) {
     });
     updateCapturedArea();
   }
+
+  // Stop here if capturing the King ended the match
+  if (isGameOver) return;
 
   // Check for pawn promotion
   if (piece.type === 'pawn' && isPawnPromotionSquare(toRow, toCol, piece.player)) {
@@ -1626,6 +1740,8 @@ function undoLastMove() {
 
   boardState = snapshot.boardState;
   eliminatedSet = snapshot.eliminatedSet;
+  eliminationOrder = snapshot.eliminationOrder ? snapshot.eliminationOrder.slice() : [];
+  isGameOver = false;
   currentPlayerIndex = snapshot.currentPlayerIndex;
   movesWithoutProgress = snapshot.movesWithoutProgress || 0;
 
@@ -1649,6 +1765,7 @@ function undoLastMove() {
   // Re-sync DOM
   syncBoardDOM();
   clearHighlights();
+  updateCheckHighlight();
   selectedCell = null;
   validMoves = [];
 
@@ -1665,14 +1782,42 @@ function undoLastMove() {
  *   3. Clicked empty/enemy with nothing selected → deselect
  */
 function handleCellClick(row, col) {
+  if (isGameOver) return;
   var cp = currentPlayer();
+  if (!cp || aiPlayerIds.has(cp.id)) return;
   var piece = boardState[row][col];
+  var inCheck = isKingInCheck(cp.id, boardState);
 
   // Case 1: clicking own piece — (re-)select it
   if (piece && piece.player === cp.id) {
+    var legalMoves = getLegalMoves(row, col);
+
+    // Block selecting pieces that cannot legally move while King is in check
+    if (inCheck && legalMoves.length === 0) {
+      clearHighlights();
+      selectedCell = null;
+      validMoves = [];
+      updateCheckHighlight();
+      shakeIllegalCell(row, col);
+      showIllegalMoveToast(getBlockedInCheckMessage(cp.id));
+      return;
+    }
+
+    // Block selecting a pinned piece that cannot move without exposing the King
+    if (!inCheck && legalMoves.length === 0 && getPseudoLegalMoves(row, col, boardState).length > 0) {
+      clearHighlights();
+      selectedCell = null;
+      validMoves = [];
+      updateCheckHighlight();
+      shakeIllegalCell(row, col);
+      showIllegalMoveToast('This piece is pinned — moving it leaves ' + getCheckActorPossessive(cp.id, false) + ' King in check!');
+      return;
+    }
+
     clearHighlights();
     selectedCell = { row: row, col: col };
-    validMoves = getLegalMoves(row, col);
+    validMoves = legalMoves;
+    updateCheckHighlight();
 
     var cellEl = getCellEl(row, col);
     if (cellEl) cellEl.classList.add('selected');
@@ -1690,11 +1835,21 @@ function handleCellClick(row, col) {
     if (dest) {
       startGameTimer();
       executeMove(selectedCell.row, selectedCell.col, row, col);
+    } else if (isPseudoLegalMove(selectedCell.row, selectedCell.col, row, col)) {
+      // Strictly block any move that leaves the King in check and notify briefly
+      shakeIllegalCell(selectedCell.row, selectedCell.col);
+      updateCheckHighlight();
+      if (inCheck) {
+        showIllegalMoveToast(getBlockedInCheckMessage(cp.id));
+      } else {
+        showIllegalMoveToast('Illegal move — that leaves ' + getCheckActorPossessive(cp.id, false) + ' King in check!');
+      }
     } else {
       // Clicked invalid square — deselect
       clearHighlights();
       selectedCell = null;
       validMoves = [];
+      updateCheckHighlight();
     }
   }
 }
@@ -2867,42 +3022,160 @@ function autoResolveGame() {
 
   var winner = scores[0].player;
 
-  scores.forEach(function (s) {
-    if (s.player.id !== winner.id) {
+  // Record remaining losers from lowest score to highest so reversed order ranks them accurately
+  for (var si = scores.length - 1; si >= 1; si--) {
+    var s = scores[si];
+    if (!eliminatedSet.has(s.player.id)) {
       eliminatedSet.add(s.player.id);
-      for (var r = 0; r < BOARD_SIZE; r++) {
-        for (var c = 0; c < BOARD_SIZE; c++) {
-          if (boardState[r][c] && boardState[r][c].player === s.player.id) {
-            boardState[r][c] = null;
-            removePiece(r, c);
-          }
+      eliminationOrder.push({ playerId: s.player.id, reason: 'Material score: ' + s.score });
+    }
+    for (var r = 0; r < BOARD_SIZE; r++) {
+      for (var c = 0; c < BOARD_SIZE; c++) {
+        if (boardState[r][c] && boardState[r][c].player === s.player.id) {
+          boardState[r][c] = null;
+          removePiece(r, c);
         }
       }
     }
-  });
+  }
 
   triggerGameOver(winner.id, true);
 }
 
-function triggerGameOver(winnerId, isAutoResolved) {
-  stopGameTimer();
-  var activeCount = gameActivePlayers.length - eliminatedSet.size;
-  var isVictory = false;
-  if (selectedMode === 'computer') {
-    isVictory = (winnerId === 'red');
-  } else {
-    isVictory = true;
+function buildMatchRankings(winnerId) {
+  var rankings = [];
+  if (winnerId && PLAYER_DEFS[winnerId]) {
+    rankings.push({
+      rank: 1,
+      player: PLAYER_DEFS[winnerId],
+      isWinner: true,
+      reason: 'Last King standing'
+    });
   }
+
+  var eliminatedDesc = eliminationOrder.slice().reverse();
+  var seen = new Set();
+  if (winnerId) seen.add(winnerId);
+
+  eliminatedDesc.forEach(function (entry) {
+    if (seen.has(entry.playerId)) return;
+    seen.add(entry.playerId);
+    if (!PLAYER_DEFS[entry.playerId]) return;
+    rankings.push({
+      rank: rankings.length + 1,
+      player: PLAYER_DEFS[entry.playerId],
+      isWinner: false,
+      reason: entry.reason || 'Eliminated'
+    });
+  });
+
+  // Safety fallback: include any active player not yet listed
+  gameActivePlayers.forEach(function (p) {
+    if (seen.has(p.id)) return;
+    seen.add(p.id);
+    rankings.push({
+      rank: rankings.length + 1,
+      player: p,
+      isWinner: false,
+      reason: 'Eliminated'
+    });
+  });
+
+  return rankings;
+}
+
+function triggerGameOver(winnerId, isAutoResolved) {
+  if (isGameOver) return;
+  isGameOver = true;
+  hideIllegalMoveToast();
+
+  // Clear any mid-game alerts or transient banners so the results screen is unobstructed
+  ['checkmate-alert-modal', 'promotion-modal'].forEach(function (mid) {
+    var m = document.getElementById(mid);
+    if (m) {
+      m.classList.remove('active');
+      m.setAttribute('aria-hidden', 'true');
+    }
+  });
+  ['check-banner', 'promotion-banner', 'disqualified-banner'].forEach(function (bid) {
+    var b = document.getElementById(bid);
+    if (b) {
+      b.classList.remove('active');
+      b.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  var duration = stopGameTimer();
+
+  var isComputerMode = (selectedMode === 'computer');
+  var isVictory = isComputerMode ? (winnerId === 'red') : true;
 
   if (typeof SoundManager !== 'undefined') SoundManager.playGameOver(isVictory);
   if (typeof StatsManager !== 'undefined') StatsManager.recordMatchEnd(isVictory);
 
-  if (isVictory) {
-    var modal = document.getElementById('victory-modal');
-    var msgEl = document.getElementById('victory-message');
-    var amtEl = document.getElementById('vpb-amount');
-    var totEl = document.getElementById('vpb-total');
+  var modal = document.getElementById('victory-modal');
+  var titleEl = document.getElementById('victory-title');
+  var msgEl = document.getElementById('victory-message');
+  var pointsBox = document.getElementById('victory-points-box');
+  var friendsBox = document.getElementById('friends-results-box');
+  var durationEl = document.getElementById('frb-duration');
+  var rankingsEl = document.getElementById('frb-rankings');
+  var amtEl = document.getElementById('vpb-amount');
+  var totEl = document.getElementById('vpb-total');
 
+  if (!isComputerMode) {
+    // Play with Friends: NO gold rewards — show clear end-of-match summary & rankings
+    var winnerDef = winnerId ? PLAYER_DEFS[winnerId] : null;
+    if (titleEl) titleEl.textContent = 'Match Complete!';
+    if (msgEl) {
+      if (isAutoResolved && winnerDef) {
+        msgEl.textContent = winnerDef.name + ' wins by material evaluation!';
+      } else if (winnerDef) {
+        msgEl.textContent = winnerDef.name + ' wins the match!';
+      } else {
+        msgEl.textContent = 'Match finished!';
+      }
+    }
+
+    if (pointsBox) pointsBox.style.display = 'none';
+    if (friendsBox) friendsBox.style.display = 'flex';
+    if (durationEl) durationEl.textContent = '⏱ ' + duration;
+
+    if (rankingsEl) {
+      rankingsEl.innerHTML = '';
+      var rankings = buildMatchRankings(winnerId);
+      rankings.forEach(function (item) {
+        var row = document.createElement('div');
+        row.className = 'frb-row' + (item.isWinner ? ' is-winner' : '');
+        var rankLabel = item.isWinner ? '👑' : ('#' + item.rank);
+        var reasonText = item.isWinner
+          ? (isAutoResolved ? 'Highest material score' : 'Winner')
+          : item.reason;
+        var badgeClass = item.isWinner ? 'badge-win' : 'badge-loss';
+        var badgeText = item.isWinner ? 'Won' : 'Lost';
+
+        row.innerHTML =
+          '<span class="frb-rank">' + rankLabel + '</span>' +
+          '<span class="frb-dot" style="background:' + item.player.cssColor + '"></span>' +
+          '<div class="frb-info">' +
+          '<span class="frb-name">' + item.player.name + '</span>' +
+          '<span class="frb-reason">' + reasonText + '</span>' +
+          '</div>' +
+          '<span class="frb-badge ' + badgeClass + '">' + badgeText + '</span>';
+        rankingsEl.appendChild(row);
+      });
+    }
+
+    if (modal) {
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+    startConfetti();
+    return;
+  }
+
+  // Play with Computer mode: gold rewards ONLY when human wins against the computer
+  if (isVictory) {
     var ptsEarned = 0;
     var count = gameActivePlayers.length;
     var difficulty = selectedDifficulty || 'beginner';
@@ -2921,21 +3194,26 @@ function triggerGameOver(winnerId, isAutoResolved) {
 
     var totalPoints = PointsManager.add(ptsEarned);
 
+    if (titleEl) titleEl.textContent = 'Victory!';
     if (msgEl) {
       msgEl.textContent = isAutoResolved
         ? "Match auto-resolved by material evaluation. Winner: " + PLAYER_DEFS[winnerId].name + "!"
         : "Winner: " + PLAYER_DEFS[winnerId].name + "!";
     }
 
+    if (friendsBox) friendsBox.style.display = 'none';
+    if (pointsBox) pointsBox.style.display = 'flex';
     if (amtEl) amtEl.textContent = "+" + ptsEarned + " 🪙";
     if (totEl) totEl.textContent = "Total: " + totalPoints + " pts";
 
-    modal.classList.add('active');
-    modal.setAttribute('aria-hidden', 'false');
+    if (modal) {
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden', 'false');
+    }
     startConfetti();
   } else {
-    var modal = document.getElementById('checkmate-modal');
-    var title = modal.querySelector('.modal-title');
+    var cmModal = document.getElementById('checkmate-modal');
+    var title = cmModal.querySelector('.modal-title');
     var msg = document.getElementById('checkmate-message');
     var closeBtn = document.getElementById('close-modal-btn');
 
@@ -2951,11 +3229,11 @@ function triggerGameOver(winnerId, isAutoResolved) {
     }
     closeBtn.textContent = "Back to Menu";
     closeBtn.onclick = function () {
-      modal.classList.remove('active');
+      cmModal.classList.remove('active');
       returnToMenu();
     };
-    modal.classList.add('active');
-    modal.setAttribute('aria-hidden', 'false');
+    cmModal.classList.add('active');
+    cmModal.setAttribute('aria-hidden', 'false');
   }
 }
 
@@ -2973,6 +3251,9 @@ function startGame() {
     .map(function (id) { return PLAYER_DEFS[id]; });
   currentPlayerIndex = 0;
   eliminatedSet = new Set();
+  eliminationOrder = [];
+  isGameOver = false;
+  hideIllegalMoveToast();
   aiPlayerIds = new Set();
   if (selectedMode === 'computer') {
     activeIds.forEach(function (id) { if (id !== 'red') aiPlayerIds.add(id); });
@@ -3041,6 +3322,9 @@ function startGame() {
 
 function returnToMenu(pushHistory) {
   resetGameTimer();
+  isGameOver = false;
+  eliminationOrder = [];
+  hideIllegalMoveToast();
   selectedPlayerCount = null;
   selectedMode = null;
   selectedDifficulty = null;

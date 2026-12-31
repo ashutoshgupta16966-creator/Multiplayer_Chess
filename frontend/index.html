@@ -663,6 +663,12 @@
     </div>
   </div>
 
+  <!-- ═══ Illegal Move / Check Toast Notification ═══ -->
+  <div id="illegal-move-toast" class="illegal-move-toast" role="alert" aria-live="assertive" aria-hidden="true">
+    <span class="illegal-move-toast-icon" aria-hidden="true">🚫</span>
+    <span id="illegal-move-toast-text">Your King is in check! This piece cannot move.</span>
+  </div>
+
   <!-- ═══ Victory Modal (with confetti) ═══ -->
   <div id="victory-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true"
     aria-labelledby="victory-title">
@@ -675,6 +681,13 @@
         <div class="vpb-earned-label">Points Earned</div>
         <div class="vpb-amount" id="vpb-amount">+50 🪙</div>
         <div class="vpb-total" id="vpb-total">Total: 0 pts</div>
+      </div>
+      <div class="friends-results-box" id="friends-results-box" style="display:none">
+        <div class="frb-header">
+          <span class="frb-label">Match Standings</span>
+          <span class="frb-duration" id="frb-duration">⏱ 00:00</span>
+        </div>
+        <div class="frb-rankings" id="frb-rankings"></div>
       </div>
       <button class="modal-close-btn victory-close-btn" id="victory-close-btn">Back to Menu</button>
     </div>
